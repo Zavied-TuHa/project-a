@@ -1,0 +1,34 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/exit_zone.gd" id="1_ez"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/exit_arrow.png" id="2_arr"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(28, 44)
+
+[node name="ExitZone" type="Area2D"]
+z_index = 15
+collision_layer = 0
+collision_mask = 2
+script = ExtResource("1_ez")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -24)
+texture = ExtResource("2_arr")
+
+[node name="Label" type="Label" parent="."]
+offset_left = -24.0
+offset_top = -44.0
+offset_right = 24.0
+offset_bottom = -32.0
+theme_override_colors/font_color = Color(0, 0.941176, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "GO ->"
+horizontal_alignment = 1
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -22)
+shape = SubResource("RectangleShape2D_exit")
+disabled = true

@@ -1,0 +1,43 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/destructible_door.gd" id="1_dd"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/door_wood.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(12, 46)
+
+[sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_door"]
+polygon = PackedVector2Array(-4, -46, 4, -46, 4, 0, -4, 0)
+
+[node name="DestructibleDoor" type="StaticBody2D"]
+z_index = 6
+collision_layer = 17
+collision_mask = 0
+script = ExtResource("1_dd")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+position = Vector2(0, -24)
+texture = ExtResource("2_tex")
+hframes = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -23)
+shape = SubResource("RectangleShape2D_door")
+
+[node name="LightOccluder2D" type="LightOccluder2D" parent="."]
+occluder = SubResource("OccluderPolygon2D_door")
+
+[node name="Splinters" type="CPUParticles2D" parent="."]
+position = Vector2(0, -24)
+emitting = false
+amount = 14
+lifetime = 0.45
+one_shot = true
+explosiveness = 0.92
+spread = 38.0
+gravity = Vector2(0, 420)
+initial_velocity_min = 95.0
+initial_velocity_max = 195.0
+scale_amount_min = 1.5
+scale_amount_max = 3.0
+color = Color(0.486275, 0.321569, 0.231373, 1)
