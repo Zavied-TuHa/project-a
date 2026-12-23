@@ -1,28 +1,28 @@
-[gd_scene load_steps=10 format=3]
+[gd_scene load_steps=5 format=3]
 
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_hp.png" id="2_ihp"]
-[ext_resource type="Texture2D" path="res://assets/sprites/ui/icon_mp.png" id="3_imp"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_bg"]
-bg_color = Color(0.0941176, 0.0784314, 0.145098, 0.85)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cbg"]
+bg_color = Color(0.0509804, 0.0392157, 0.101961, 0.88)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0.227451, 0.266667, 0.4, 1)
+border_color = Color(0, 0.941176, 1, 0.7)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hp"]
-bg_color = Color(0.894118, 0.231373, 0.266667, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cfill"]
+bg_color = Color(0, 0.941176, 1, 1)
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_mp"]
-bg_color = Color(0, 0.6, 0.858824, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_exp"]
-bg_color = Color(0.752941, 0.482353, 1, 1)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
+bg_color = Color(0.0509804, 0.0392157, 0.101961, 0.88)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(1, 0.164706, 0.521569, 0.85)
 
 [node name="HUD" type="CanvasLayer"]
-layer = 10
+layer = 20
 script = ExtResource("1_hud")
 
 [node name="Root" type="Control" parent="."]
@@ -38,123 +38,99 @@ mouse_filter = 2
 layout_mode = 0
 offset_left = 10.0
 offset_top = 8.0
-offset_right = 210.0
-offset_bottom = 80.0
-theme_override_constants/separation = 3
+offset_right = 148.0
+offset_bottom = 36.0
+theme_override_constants/separation = 2
 
-[node name="HpRow" type="HBoxContainer" parent="Root/TopLeft"]
+[node name="ChronosLabel" type="Label" parent="Root/TopLeft"]
 layout_mode = 2
-theme_override_constants/separation = 4
+theme_override_colors/font_color = Color(0, 0.941176, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 7
+text = "CHRONOS [RMB / Q]"
 
-[node name="Icon" type="TextureRect" parent="Root/TopLeft/HpRow"]
-custom_minimum_size = Vector2(12, 12)
+[node name="ChronosBar" type="ProgressBar" parent="Root/TopLeft"]
+custom_minimum_size = Vector2(126, 8)
 layout_mode = 2
-texture = ExtResource("2_ihp")
-stretch_mode = 5
-
-[node name="HpBar" type="ProgressBar" parent="Root/TopLeft/HpRow"]
-custom_minimum_size = Vector2(105, 10)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/background = SubResource("StyleBoxFlat_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_hp")
+theme_override_styles/background = SubResource("StyleBoxFlat_cbg")
+theme_override_styles/fill = SubResource("StyleBoxFlat_cfill")
 value = 100.0
 show_percentage = false
 
-[node name="HpValue" type="Label" parent="Root/TopLeft/HpRow"]
+[node name="TopCenter" type="VBoxContainer" parent="Root"]
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -110.0
+offset_top = 6.0
+offset_right = 110.0
+offset_bottom = 36.0
+grow_horizontal = 2
+theme_override_constants/separation = 1
+
+[node name="TimerLabel" type="Label" parent="Root/TopCenter"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.956863, 0.956863, 1)
-theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 1)
+theme_override_colors/font_color = Color(0.956863, 0.964706, 1, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
 theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 8
-text = "100/100"
+theme_override_font_sizes/font_size = 10
+text = "00:00.00"
+horizontal_alignment = 1
 
-[node name="MpRow" type="HBoxContainer" parent="Root/TopLeft"]
+[node name="StageLabel" type="Label" parent="Root/TopCenter"]
 layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="Icon" type="TextureRect" parent="Root/TopLeft/MpRow"]
-custom_minimum_size = Vector2(12, 12)
-layout_mode = 2
-texture = ExtResource("3_imp")
-stretch_mode = 5
-
-[node name="MpBar" type="ProgressBar" parent="Root/TopLeft/MpRow"]
-custom_minimum_size = Vector2(105, 9)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/background = SubResource("StyleBoxFlat_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_mp")
-max_value = 50.0
-value = 50.0
-show_percentage = false
-
-[node name="MpValue" type="Label" parent="Root/TopLeft/MpRow"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.956863, 0.956863, 1)
-theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 8
-text = "50/50"
-
-[node name="ExpRow" type="HBoxContainer" parent="Root/TopLeft"]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="LvLabel" type="Label" parent="Root/TopLeft/ExpRow"]
-custom_minimum_size = Vector2(28, 0)
-layout_mode = 2
-theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
-theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 8
-text = "LV 1"
-
-[node name="ExpBar" type="ProgressBar" parent="Root/TopLeft/ExpRow"]
-custom_minimum_size = Vector2(89, 7)
-layout_mode = 2
-size_flags_vertical = 4
-theme_override_styles/background = SubResource("StyleBoxFlat_bg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_exp")
-max_value = 30.0
-show_percentage = false
-
-[node name="StatsLabel" type="Label" parent="Root/TopLeft"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.776471, 0.815686, 0.878431, 1)
-theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 1)
+theme_override_colors/font_color = Color(1, 0.745098, 0.0431373, 0.9)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 7
-text = "STR 12  |  DEX 10  |  CRIT 10%"
+text = "01 // NEON RAIN CORRIDOR"
+horizontal_alignment = 1
 
 [node name="TopRight" type="VBoxContainer" parent="Root"]
 layout_mode = 1
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -125.0
-offset_top = 8.0
+offset_left = -115.0
+offset_top = 6.0
 offset_right = -10.0
-offset_bottom = 44.0
+offset_bottom = 52.0
 grow_horizontal = 0
-theme_override_constants/separation = 2
+theme_override_constants/separation = 3
 
-[node name="StageLabel" type="Label" parent="Root/TopRight"]
+[node name="TargetLabel" type="Label" parent="Root/TopRight"]
 layout_mode = 2
-theme_override_colors/font_color = Color(0.996078, 0.682353, 0.203922, 1)
-theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 10
-text = "STAGE 1"
-horizontal_alignment = 2
-
-[node name="EnemyLabel" type="Label" parent="Root/TopRight"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.956863, 0.956863, 1)
-theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 1)
+theme_override_colors/font_color = Color(1, 0.164706, 0.521569, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
 theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 8
-text = "ENEMIES: 0"
+text = "TARGETS: 0"
+horizontal_alignment = 2
+
+[node name="ItemSlot" type="Panel" parent="Root/TopRight"]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+size_flags_horizontal = 8
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="ItemIcon" type="TextureRect" parent="Root/TopRight/ItemSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stretch_mode = 5
+
+[node name="ItemLabel" type="Label" parent="Root/TopRight"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.78, 0.84, 0.96, 0.85)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 6
+text = "EMPTY"
 horizontal_alignment = 2
 
 [node name="ControlsHint" type="Label" parent="Root"]
@@ -162,13 +138,13 @@ layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
-offset_left = 10.0
-offset_top = -18.0
-offset_right = 340.0
+offset_left = 8.0
+offset_top = -16.0
+offset_right = 460.0
 offset_bottom = -4.0
 grow_vertical = 0
-theme_override_colors/font_color = Color(0.776471, 0.815686, 0.878431, 0.72)
-theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 0.85)
+theme_override_colors/font_color = Color(0.72, 0.82, 0.96, 0.72)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 0.9)
 theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 7
-text = "[A/D] Move  [Space] Jump  [Shift] Dash  [J] Attack  [K] Skill (15 MP)"
+theme_override_font_sizes/font_size = 6
+text = "[A/D] Run  [Space] Jump/Wall-Jump  [Shift/S] Roll  [LMB/J] Slash/Deflect  [RMB/Q] Chronos  [E/MMB] Throw  [R] Rewind"

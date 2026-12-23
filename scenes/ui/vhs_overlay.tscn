@@ -1,0 +1,60 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/vhs_overlay.gd" id="1_vo"]
+[ext_resource type="Shader" path="res://assets/shaders/chronos_tint.gdshader" id="2_ch"]
+[ext_resource type="Shader" path="res://assets/shaders/crt_vhs.gdshader" id="3_crt"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_chronos"]
+shader = ExtResource("2_ch")
+shader_parameter/intensity = 0.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_crt"]
+shader = ExtResource("3_crt")
+shader_parameter/scanline_intensity = 0.11
+shader_parameter/aberration_amount = 0.0012
+shader_parameter/vignette_strength = 0.30
+shader_parameter/rewind_intensity = 0.0
+
+[node name="VhsOverlay" type="CanvasLayer"]
+process_mode = 3
+layer = 90
+script = ExtResource("1_vo")
+
+[node name="ChronosRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_chronos")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CrtRect" type="ColorRect" parent="."]
+material = SubResource("ShaderMaterial_crt")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="RewindLabel" type="Label" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -90.0
+offset_top = -18.0
+offset_right = 90.0
+offset_bottom = 18.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(0, 0.941176, 1, 1)
+theme_override_colors/font_outline_color = Color(0.0941176, 0.0784314, 0.145098, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 18
+text = "<< REWIND"
+horizontal_alignment = 1
+vertical_alignment = 1
