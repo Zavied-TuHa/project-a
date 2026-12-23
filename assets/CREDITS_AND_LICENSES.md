@@ -4,7 +4,7 @@ Toàn bộ tài nguyên bên thứ ba tải về và sử dụng trong **Project
 
 | Tên gói / Tài nguyên | Tác giả | Giấy phép | Nguồn URL | File sử dụng trong dự án |
 | :--- | :--- | :---: | :--- | :--- |
-| **Gothicvania Church Pack** | Luis Zuno (`@ansimuz`) | **CC0 (Public Domain)** | https://opengameart.org/content/gothicvania-church-pack | Nhân vật chính đa frame (`player_idle.png` 4f, `player_run.png` 6f, `player_jump_fall.png` 4f, `player_wall_slide.png` 2f, `player_dash.png` 4f, `player_attack.png` 6f, `player_dead.png` 2f) |
+| **Martial Hero (Ronin Samurai)** | LuizMelo (mirror GitHub `gengen1988/unity-martial-hero`) | **CC0 (Public Domain)** | https://github.com/gengen1988/unity-martial-hero | Nhân vật chính Ronin cầm Katana (`player_idle.png` 8f, `player_run.png` 8f, `player_jump_fall.png` 4f, `player_wall_slide.png` 2f, `player_dash.png` 4f, `player_attack.png` 6f, `player_dead.png` 6f) |
 | **Warped City** | Luis Zuno (`@ansimuz`) | **CC0 (Public Domain)** | https://opengameart.org/content/warped-city | `enemies/gangster_sheet.png` (16f), `gangster_dead.png`, `props/hotel_sign.png`, `control_box_1/2.png`, `antenna.png`, `banner_open.png`, `banner_arrow.png`, `banner_neon_sheet.png`, `police_spinner.png`, `vfx/hit_spark.png`, `vfx/deflect_burst.png` |
 | **Warped Caves Pixel Art Pack** | Luis Zuno (`@ansimuz`) | **CC0 (Public Domain)** | https://opengameart.org/content/warped-caves-pixel-art-pack | `enemies/gunner_sheet.png` (14f), `gunner_dead.png`, `enemies/shield_guard_sheet.png` (14f), `shield_dead.png` |
 | **Cyberpunk Street Environment** | Luis Zuno (`@ansimuz`) | **CC-BY 3.0** | https://opengameart.org/content/cyberpunk-street-environment | `parallax/bg_sky.png`, `parallax/bg_city_far.png`, `parallax/bg_mist_mid.png` |

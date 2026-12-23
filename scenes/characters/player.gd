@@ -535,12 +535,12 @@ func _update_animation(delta: float) -> void:
 				sprite.frame = 2 + (int(_anim_timer) % 2)
 	elif absf(velocity.x) > 12.0:
 		_set_anim(&"run")
-		_anim_timer += delta * 12.0
-		sprite.frame = int(_anim_timer) % 6
+		_anim_timer += delta * 13.0
+		sprite.frame = int(_anim_timer) % 8
 	else:
 		_set_anim(&"idle")
-		_anim_timer += delta * 6.0
-		sprite.frame = int(_anim_timer) % 4
+		_anim_timer += delta * 8.0
+		sprite.frame = int(_anim_timer) % 8
 
 
 func _set_anim(anim: StringName) -> void:
@@ -551,10 +551,10 @@ func _set_anim(anim: StringName) -> void:
 	match anim:
 		&"idle":
 			sprite.texture = TEX_IDLE
-			sprite.hframes = 4
+			sprite.hframes = 8
 		&"run":
 			sprite.texture = TEX_RUN
-			sprite.hframes = 6
+			sprite.hframes = 8
 		&"jump_fall":
 			sprite.texture = TEX_JUMP_FALL
 			sprite.hframes = 4

@@ -77,7 +77,7 @@ end_cap_mode = 2
 material = SubResource("ShaderMaterial_hf")
 position = Vector2(0, -32)
 texture = ExtResource("2_idle")
-hframes = 4
+hframes = 8
 
 [node name="SlashPivot" type="Node2D" parent="."]
 position = Vector2(0, -22)

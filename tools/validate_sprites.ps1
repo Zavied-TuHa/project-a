@@ -1,22 +1,22 @@
-﻿# Project A — Sprite Multi-Frame Validator
+# Project A — Sprite Multi-Frame Validator
 # Kiểm tra kích thước khung (80x64 Player / 64x64 Enemy), 32-bit RGBA và số frame thật tối thiểu
 Add-Type -AssemblyName System.Drawing
 
 $root = "E:\Games\project-a\assets\sprites"
 $checks = @(
-    @{ Path = "player\player_idle.png";         CellW = 80; CellH = 64; MinF = 4 },
-    @{ Path = "player\player_run.png";          CellW = 80; CellH = 64; MinF = 6 },
-    @{ Path = "player\player_jump_fall.png";    CellW = 80; CellH = 64; MinF = 4 },
-    @{ Path = "player\player_wall_slide.png";   CellW = 80; CellH = 64; MinF = 2 },
-    @{ Path = "player\player_dash.png";         CellW = 80; CellH = 64; MinF = 4 },
-    @{ Path = "player\player_attack.png";       CellW = 80; CellH = 64; MinF = 6 },
-    @{ Path = "player\player_dead.png";         CellW = 80; CellH = 64; MinF = 2 },
-    @{ Path = "enemies\gangster_sheet.png";     CellW = 64; CellH = 64; MinF = 16 },
-    @{ Path = "enemies\gunner_sheet.png";       CellW = 64; CellH = 64; MinF = 14 },
-    @{ Path = "enemies\shield_guard_sheet.png"; CellW = 64; CellH = 64; MinF = 14 },
-    @{ Path = "enemies\gangster_dead.png";      CellW = 64; CellH = 64; MinF = 1 },
-    @{ Path = "enemies\gunner_dead.png";        CellW = 64; CellH = 64; MinF = 1 },
-    @{ Path = "enemies\shield_dead.png";        CellW = 64; CellH = 64; MinF = 1 }
+    @{ Path = "player\player_idle.png";         CellW = 160; CellH = 64; MinF = 8 },
+    @{ Path = "player\player_run.png";          CellW = 160; CellH = 64; MinF = 8 },
+    @{ Path = "player\player_jump_fall.png";    CellW = 160; CellH = 64; MinF = 4 },
+    @{ Path = "player\player_wall_slide.png";   CellW = 160; CellH = 64; MinF = 2 },
+    @{ Path = "player\player_dash.png";         CellW = 160; CellH = 64; MinF = 4 },
+    @{ Path = "player\player_attack.png";       CellW = 160; CellH = 64; MinF = 6 },
+    @{ Path = "player\player_dead.png";         CellW = 160; CellH = 64; MinF = 6 },
+    @{ Path = "enemies\gangster_sheet.png";     CellW = 64;  CellH = 64; MinF = 16 },
+    @{ Path = "enemies\gunner_sheet.png";       CellW = 64;  CellH = 64; MinF = 14 },
+    @{ Path = "enemies\shield_guard_sheet.png"; CellW = 64;  CellH = 64; MinF = 14 },
+    @{ Path = "enemies\gangster_dead.png";      CellW = 64;  CellH = 64; MinF = 1 },
+    @{ Path = "enemies\gunner_dead.png";        CellW = 64;  CellH = 64; MinF = 1 },
+    @{ Path = "enemies\shield_dead.png";        CellW = 64;  CellH = 64; MinF = 1 }
 )
 
 $errors = 0
