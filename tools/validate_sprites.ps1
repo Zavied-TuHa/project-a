@@ -1,22 +1,22 @@
-# Project A — External Sprite Drop-In Validator
-# Kiểm tra nhanh kích thước khung (80x64 Player / 64x64 Enemy), 32-bit RGBA và baseline chân y=63
+﻿# Project A — Sprite Multi-Frame Validator
+# Kiểm tra kích thước khung (80x64 Player / 64x64 Enemy), 32-bit RGBA và số frame thật tối thiểu
 Add-Type -AssemblyName System.Drawing
 
 $root = "E:\Games\project-a\assets\sprites"
 $checks = @(
-    @{ Path = "player\player_idle.png";       CellW = 80; CellH = 64 },
-    @{ Path = "player\player_run.png";        CellW = 80; CellH = 64 },
-    @{ Path = "player\player_jump_fall.png";  CellW = 80; CellH = 64 },
-    @{ Path = "player\player_wall_slide.png"; CellW = 80; CellH = 64 },
-    @{ Path = "player\player_dash.png";       CellW = 80; CellH = 64 },
-    @{ Path = "player\player_attack.png";     CellW = 80; CellH = 64 },
-    @{ Path = "player\player_dead.png";       CellW = 80; CellH = 64 },
-    @{ Path = "enemies\gangster_sheet.png";   CellW = 64; CellH = 64 },
-    @{ Path = "enemies\gunner_sheet.png";     CellW = 64; CellH = 64 },
-    @{ Path = "enemies\shield_guard_sheet.png"; CellW = 64; CellH = 64 },
-    @{ Path = "enemies\gangster_dead.png";    CellW = 64; CellH = 64 },
-    @{ Path = "enemies\gunner_dead.png";      CellW = 64; CellH = 64 },
-    @{ Path = "enemies\shield_dead.png";      CellW = 64; CellH = 64 }
+    @{ Path = "player\player_idle.png";         CellW = 80; CellH = 64; MinF = 4 },
+    @{ Path = "player\player_run.png";          CellW = 80; CellH = 64; MinF = 6 },
+    @{ Path = "player\player_jump_fall.png";    CellW = 80; CellH = 64; MinF = 4 },
+    @{ Path = "player\player_wall_slide.png";   CellW = 80; CellH = 64; MinF = 2 },
+    @{ Path = "player\player_dash.png";         CellW = 80; CellH = 64; MinF = 4 },
+    @{ Path = "player\player_attack.png";       CellW = 80; CellH = 64; MinF = 6 },
+    @{ Path = "player\player_dead.png";         CellW = 80; CellH = 64; MinF = 2 },
+    @{ Path = "enemies\gangster_sheet.png";     CellW = 64; CellH = 64; MinF = 16 },
+    @{ Path = "enemies\gunner_sheet.png";       CellW = 64; CellH = 64; MinF = 14 },
+    @{ Path = "enemies\shield_guard_sheet.png"; CellW = 64; CellH = 64; MinF = 14 },
+    @{ Path = "enemies\gangster_dead.png";      CellW = 64; CellH = 64; MinF = 1 },
+    @{ Path = "enemies\gunner_dead.png";        CellW = 64; CellH = 64; MinF = 1 },
+    @{ Path = "enemies\shield_dead.png";        CellW = 64; CellH = 64; MinF = 1 }
 )
 
 $errors = 0
@@ -28,8 +28,9 @@ foreach ($c in $checks) {
     $okH = ($b.Height -eq $c.CellH)
     $okA = ($b.PixelFormat -match 'Argb|Alpha')
     $frames = [int]($b.Width / $c.CellW)
-    $status = if ($okW -and $okH -and $okA) { "OK  " } else { $errors++; "FAIL" }
-    Write-Output ("[{0}] {1,-34} {2,3}x{3,-3} ({4}f) fmt={5}" -f $status, $c.Path, $b.Width, $b.Height, $frames, $b.PixelFormat)
+    $okF = ($frames -ge $c.MinF)
+    $status = if ($okW -and $okH -and $okA -and $okF) { "OK  " } else { $errors++; "FAIL" }
+    Write-Output ("[{0}] {1,-34} {2,4}x{3,-3} ({4,2}f >= {5,2}f) fmt={6}" -f $status, $c.Path, $b.Width, $b.Height, $frames, $c.MinF, $b.PixelFormat)
     $b.Dispose()
 }
 Write-Output "Validation finished. Errors: $errors"
