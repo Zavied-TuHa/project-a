@@ -1,0 +1,35 @@
+# Godot 4+ specific ignores
+.godot/
+/android/
+
+# Exported builds
+builds/
+
+# Godot-specific ignores
+*.translation
+export.cfg
+
+# Imported translations (automatically generated from CSV files)
+# Keep *.import files tracked so UIDs and import settings stay consistent!
+
+# Mono / C# (unused in GDScript project, kept for safety)
+.mono/
+data_*/
+mono_crash.*.json
+
+# OS & Editor temporary files
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.tmp
+*.bak
+*.swp
+*~
+
+# VS Code local workspace overrides (optional)
+.vscode/*.log
+
+# Temporary asset generation scripts & previews
+tools/temp/
+*_preview_*.png
+

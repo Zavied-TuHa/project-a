@@ -1,0 +1,252 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/test_stage.gd" id="1_test_stage"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="2_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
+size = Vector2(640, 40)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
+size = Vector2(16, 360)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ceiling"]
+size = Vector2(640, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plat_side"]
+size = Vector2(144, 12)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plat_mid"]
+size = Vector2(176, 12)
+
+[node name="TestStage" type="Node2D"]
+script = ExtResource("1_test_stage")
+
+[node name="Background" type="Node2D" parent="."]
+z_index = -10
+
+[node name="Backdrop" type="ColorRect" parent="Background"]
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.0705882, 0.0823529, 0.121569, 1)
+
+[node name="PillarLeft" type="ColorRect" parent="Background"]
+offset_left = 104.0
+offset_top = 16.0
+offset_right = 152.0
+offset_bottom = 320.0
+color = Color(0.105882, 0.12549, 0.176471, 1)
+
+[node name="PillarCenter" type="ColorRect" parent="Background"]
+offset_left = 296.0
+offset_top = 16.0
+offset_right = 344.0
+offset_bottom = 320.0
+color = Color(0.0980392, 0.117647, 0.168627, 1)
+
+[node name="PillarRight" type="ColorRect" parent="Background"]
+offset_left = 488.0
+offset_top = 16.0
+offset_right = 536.0
+offset_bottom = 320.0
+color = Color(0.105882, 0.12549, 0.176471, 1)
+
+[node name="Geometry" type="Node2D" parent="."]
+
+[node name="Floor" type="StaticBody2D" parent="Geometry"]
+position = Vector2(320, 340)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Floor"]
+shape = SubResource("RectangleShape2D_floor")
+
+[node name="Fill" type="ColorRect" parent="Geometry/Floor"]
+offset_left = -320.0
+offset_top = -20.0
+offset_right = 320.0
+offset_bottom = 20.0
+color = Color(0.164706, 0.196078, 0.254902, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Geometry/Floor"]
+offset_left = -320.0
+offset_top = -20.0
+offset_right = 320.0
+offset_bottom = -17.0
+color = Color(0.501961, 0.627451, 0.784314, 1)
+
+[node name="LeftWall" type="StaticBody2D" parent="Geometry"]
+position = Vector2(8, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/LeftWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Fill" type="ColorRect" parent="Geometry/LeftWall"]
+offset_left = -8.0
+offset_top = -180.0
+offset_right = 8.0
+offset_bottom = 180.0
+color = Color(0.141176, 0.168627, 0.223529, 1)
+
+[node name="RightWall" type="StaticBody2D" parent="Geometry"]
+position = Vector2(632, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/RightWall"]
+shape = SubResource("RectangleShape2D_wall")
+
+[node name="Fill" type="ColorRect" parent="Geometry/RightWall"]
+offset_left = -8.0
+offset_top = -180.0
+offset_right = 8.0
+offset_bottom = 180.0
+color = Color(0.141176, 0.168627, 0.223529, 1)
+
+[node name="Ceiling" type="StaticBody2D" parent="Geometry"]
+position = Vector2(320, 8)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ceiling"]
+shape = SubResource("RectangleShape2D_ceiling")
+
+[node name="Fill" type="ColorRect" parent="Geometry/Ceiling"]
+offset_left = -320.0
+offset_top = -8.0
+offset_right = 320.0
+offset_bottom = 8.0
+color = Color(0.141176, 0.168627, 0.223529, 1)
+
+[node name="PlatformLeft" type="StaticBody2D" parent="Geometry"]
+position = Vector2(144, 264)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformLeft"]
+shape = SubResource("RectangleShape2D_plat_side")
+one_way_collision = true
+
+[node name="Fill" type="ColorRect" parent="Geometry/PlatformLeft"]
+offset_left = -72.0
+offset_top = -6.0
+offset_right = 72.0
+offset_bottom = 6.0
+color = Color(0.188235, 0.227451, 0.298039, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformLeft"]
+offset_left = -72.0
+offset_top = -6.0
+offset_right = 72.0
+offset_bottom = -4.0
+color = Color(0.568627, 0.705882, 0.862745, 1)
+
+[node name="PlatformRight" type="StaticBody2D" parent="Geometry"]
+position = Vector2(496, 264)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformRight"]
+shape = SubResource("RectangleShape2D_plat_side")
+one_way_collision = true
+
+[node name="Fill" type="ColorRect" parent="Geometry/PlatformRight"]
+offset_left = -72.0
+offset_top = -6.0
+offset_right = 72.0
+offset_bottom = 6.0
+color = Color(0.188235, 0.227451, 0.298039, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformRight"]
+offset_left = -72.0
+offset_top = -6.0
+offset_right = 72.0
+offset_bottom = -4.0
+color = Color(0.568627, 0.705882, 0.862745, 1)
+
+[node name="PlatformMid" type="StaticBody2D" parent="Geometry"]
+position = Vector2(320, 204)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformMid"]
+shape = SubResource("RectangleShape2D_plat_mid")
+one_way_collision = true
+
+[node name="Fill" type="ColorRect" parent="Geometry/PlatformMid"]
+offset_left = -88.0
+offset_top = -6.0
+offset_right = 88.0
+offset_bottom = 6.0
+color = Color(0.188235, 0.227451, 0.298039, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformMid"]
+offset_left = -88.0
+offset_top = -6.0
+offset_right = 88.0
+offset_bottom = -4.0
+color = Color(0.568627, 0.705882, 0.862745, 1)
+
+[node name="PlatformHighLeft" type="StaticBody2D" parent="Geometry"]
+position = Vector2(144, 144)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformHighLeft"]
+shape = SubResource("RectangleShape2D_plat_side")
+one_way_collision = true
+
+[node name="Fill" type="ColorRect" parent="Geometry/PlatformHighLeft"]
+offset_left = -72.0
+offset_top = -6.0
+offset_right = 72.0
+offset_bottom = 6.0
+color = Color(0.188235, 0.227451, 0.298039, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformHighLeft"]
+offset_left = -72.0
+offset_top = -6.0
+offset_right = 72.0
+offset_bottom = -4.0
+color = Color(0.568627, 0.705882, 0.862745, 1)
+
+[node name="PlatformHighRight" type="StaticBody2D" parent="Geometry"]
+position = Vector2(496, 144)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformHighRight"]
+shape = SubResource("RectangleShape2D_plat_side")
+one_way_collision = true
+
+[node name="Fill" type="ColorRect" parent="Geometry/PlatformHighRight"]
+offset_left = -72.0
+offset_top = -6.0
+offset_right = 72.0
+offset_bottom = 6.0
+color = Color(0.188235, 0.227451, 0.298039, 1)
+
+[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformHighRight"]
+offset_left = -72.0
+offset_top = -6.0
+offset_right = 72.0
+offset_bottom = -4.0
+color = Color(0.568627, 0.705882, 0.862745, 1)
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+position = Vector2(320, 320)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+
+[node name="DebugOverlay" type="CanvasLayer" parent="."]
+
+[node name="DebugLabel" type="Label" parent="DebugOverlay"]
+offset_left = 24.0
+offset_top = 20.0
+offset_right = 500.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(0.86, 0.91, 0.98, 1)
+theme_override_font_sizes/font_size = 10
+text = "Project A — Milestone 1"

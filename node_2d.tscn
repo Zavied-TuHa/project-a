@@ -1,0 +1,4 @@
+[gd_scene format=3 uid="uid://pbqd041uuyrf"]
+
+[node name="Node2D" type="Node2D" unique_id=758022778]
+position = Vector2(319, 195)
