@@ -27,6 +27,19 @@ func _physics_process(delta: float) -> void:
 	var spd: float = deflected_speed if is_deflected else speed
 	position += direction * spd * delta
 
+	# Chặn đạn bắn xuyên xuống qua bệ 1 chiều (one-way platform) từ phía trên
+	if direction.y > 0.08:
+		var stage: Node = get_parent()
+		if stage != null and stage.has_node("SolidTileLayer"):
+			var tile_layer: TileMapLayer = stage.get_node("SolidTileLayer") as TileMapLayer
+			if tile_layer != null:
+				var cell: Vector2i = tile_layer.local_to_map(tile_layer.to_local(global_position))
+				var atlas: Vector2i = tile_layer.get_cell_atlas_coords(cell)
+				if atlas == Vector2i(3, 0) or atlas == Vector2i(3, 1):
+					Juice.spawn_hit_spark(global_position, Color("#ffbe0b"))
+					queue_free()
+					return
+
 
 func deflect(new_dir: Vector2) -> void:
 	if is_deflected:
@@ -49,6 +62,12 @@ func _on_body_entered(body: Node) -> void:
 
 	if is_deflected and body.is_in_group(&"enemies") and body.has_method("force_kill"):
 		body.call("force_kill", direction)
+		queue_free()
+		return
+
+	if body.has_method("take_hit"):
+		body.call("take_hit", direction)
+		Juice.spawn_hit_spark(global_position, Color("#ffbe0b"))
 		queue_free()
 		return
 

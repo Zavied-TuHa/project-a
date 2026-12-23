@@ -19,12 +19,12 @@ const THROWABLE_SCENE: PackedScene = preload("res://scenes/props/throwable_item.
 @export var ground_friction: float = 2200.0
 @export var air_accel: float = 1350.0
 @export var air_friction: float = 380.0
-@export var jump_velocity: float = -355.0
-@export var gravity_rise: float = 920.0
+@export var jump_velocity: float = -395.0
+@export var gravity_rise: float = 900.0
 @export var gravity_fall: float = 1320.0
 @export var max_fall_speed: float = 430.0
 @export var wall_slide_speed: float = 68.0
-@export var wall_jump_velocity: Vector2 = Vector2(235.0, -340.0)
+@export var wall_jump_velocity: Vector2 = Vector2(240.0, -370.0)
 @export var coyote_time: float = 0.11
 @export var jump_buffer_time: float = 0.11
 
@@ -131,6 +131,7 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 	_check_roll_door_kick()
 	_handle_landing_feedback()
+	_update_procedural_motion(delta)
 	_update_animation(delta)
 	_update_scarf(delta)
 
@@ -340,6 +341,8 @@ func _on_slash_body_entered(body: Node) -> void:
 
 	if body.is_in_group(&"doors") and body.has_method("kick_open"):
 		body.call("kick_open", _slash_dir)
+	elif body.has_method("take_hit"):
+		body.call("take_hit", _slash_dir)
 	elif body.is_in_group(&"enemies") and body.has_method("take_katana_hit"):
 		body.call("take_katana_hit", _slash_dir, global_position)
 
@@ -359,6 +362,8 @@ func _on_slash_area_entered(area: Area2D) -> void:
 		Juice.hitstop(0.065)
 		Juice.screen_shake(6.0, 0.15, _slash_dir)
 		Juice.pulse_aberration(0.014, 0.20)
+	elif area.has_method("take_hit"):
+		area.call("take_hit", _slash_dir)
 
 
 func _check_roll_door_kick() -> void:
@@ -369,6 +374,8 @@ func _check_roll_door_kick() -> void:
 		var collider: Object = col.get_collider()
 		if collider is Node and (collider as Node).is_in_group(&"doors") and collider.has_method("kick_open"):
 			collider.call("kick_open", Vector2(float(_roll_dir), 0.0))
+		elif collider is Node and (collider as Node).is_in_group(&"breakable_glass") and collider.has_method("take_hit"):
+			collider.call("take_hit", Vector2(float(_roll_dir), 0.0))
 
 
 func _handle_interact_or_throw() -> void:
@@ -484,31 +491,56 @@ func _update_scarf(delta: float) -> void:
 	scarf_line.points = PackedVector2Array(_scarf_points)
 
 
+func _update_procedural_motion(delta: float) -> void:
+	# Velocity Lean: chúi người nhẹ theo vận tốc chạy/lăn để diệt cảm giác "bìa carton"
+	var target_rot: float = 0.0
+	if _is_rolling:
+		target_rot = float(_roll_dir) * 0.11
+	elif _slash_lunge_timer > 0.0:
+		target_rot = clampf(_slash_dir.x * 0.10, -0.10, 0.10)
+	elif is_on_wall_only() and velocity.y > 0.0:
+		target_rot = -get_wall_normal().x * 0.06
+	else:
+		target_rot = clampf((velocity.x / maxf(1.0, move_speed)) * 0.085, -0.085, 0.085)
+	visual_pivot.rotation = lerpf(visual_pivot.rotation, target_rot, clampf(delta * 15.0, 0.0, 1.0))
+
+	# Nhịp thở nhẹ khi đứng yên (không ghi đè khi Squash & Stretch Tween đang chạy)
+	if (_squash_tween == null or not _squash_tween.is_valid()) and is_on_floor() and absf(velocity.x) < 10.0 and not _is_rolling:
+		var breath: float = sin(Time.get_ticks_msec() * 0.0055) * 0.025
+		visual_pivot.scale = Vector2(1.0 - breath * 0.6, 1.0 + breath)
+
+
 func _update_animation(delta: float) -> void:
 	if anim_player != null and anim_player.is_playing():
 		return
 	if _is_rolling:
 		_set_anim(&"dash")
-		sprite.frame = 0
+		var prog: float = clampf(1.0 - (_roll_timer / maxf(0.01, roll_duration)), 0.0, 0.99)
+		sprite.frame = clampi(int(prog * 4.0), 0, 3)
 	elif _slash_anim_timer > 0.0:
 		_set_anim(&"attack")
-		var prog: float = 1.0 - (_slash_anim_timer / 0.18)
-		sprite.frame = clampi(int(prog * 3.0), 0, 2)
+		var prog: float = clampf(1.0 - (_slash_anim_timer / 0.18), 0.0, 0.99)
+		sprite.frame = clampi(int(prog * 6.0), 0, 5)
 	elif not is_on_floor():
 		if is_on_wall_only() and velocity.y > 0.0:
 			_set_anim(&"wall_slide")
-			sprite.frame = 0
+			_anim_timer += delta * 6.0
+			sprite.frame = int(_anim_timer) % 2
 		else:
 			_set_anim(&"jump_fall")
-			sprite.frame = 0 if velocity.y < 0.0 else 1
+			_anim_timer += delta * 8.0
+			if velocity.y < 0.0:
+				sprite.frame = int(_anim_timer) % 2
+			else:
+				sprite.frame = 2 + (int(_anim_timer) % 2)
 	elif absf(velocity.x) > 12.0:
 		_set_anim(&"run")
-		_anim_timer += delta * 9.0
-		sprite.frame = int(_anim_timer) % 2
+		_anim_timer += delta * 12.0
+		sprite.frame = int(_anim_timer) % 6
 	else:
 		_set_anim(&"idle")
-		_anim_timer += delta * 3.5
-		sprite.frame = int(_anim_timer) % 2
+		_anim_timer += delta * 6.0
+		sprite.frame = int(_anim_timer) % 4
 
 
 func _set_anim(anim: StringName) -> void:
@@ -519,20 +551,20 @@ func _set_anim(anim: StringName) -> void:
 	match anim:
 		&"idle":
 			sprite.texture = TEX_IDLE
-			sprite.hframes = 2
+			sprite.hframes = 4
 		&"run":
 			sprite.texture = TEX_RUN
-			sprite.hframes = 2
+			sprite.hframes = 6
 		&"jump_fall":
 			sprite.texture = TEX_JUMP_FALL
-			sprite.hframes = 2
+			sprite.hframes = 4
 		&"attack":
 			sprite.texture = TEX_ATTACK
-			sprite.hframes = 3
+			sprite.hframes = 6
 		&"dash":
 			sprite.texture = TEX_DASH
-			sprite.hframes = 1
+			sprite.hframes = 4
 		&"wall_slide":
 			sprite.texture = TEX_WALL_SLIDE
-			sprite.hframes = 1
+			sprite.hframes = 2
 	sprite.frame = 0

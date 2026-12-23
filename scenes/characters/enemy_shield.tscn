@@ -31,6 +31,18 @@ tracks/0/keys = {
 "update": 1,
 "values": [true, false, true]
 }
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("FlipRoot/Sprite2D:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.05, 0.11, 0.16),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [10, 11, 12, 13]
+}
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_es"]
 _data = {
@@ -49,7 +61,7 @@ script = ExtResource("1_es")
 material = SubResource("ShaderMaterial_hf")
 position = Vector2(0, -32)
 texture = ExtResource("2_tex")
-hframes = 2
+hframes = 14
 
 [node name="FloorRay" type="RayCast2D" parent="FlipRoot"]
 position = Vector2(13, -2)

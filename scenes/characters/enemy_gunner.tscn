@@ -25,7 +25,7 @@ script = ExtResource("1_egun")
 material = SubResource("ShaderMaterial_hf")
 position = Vector2(0, -32)
 texture = ExtResource("2_tex")
-hframes = 2
+hframes = 14
 
 [node name="Muzzle" type="Marker2D" parent="FlipRoot"]
 position = Vector2(16, -26)

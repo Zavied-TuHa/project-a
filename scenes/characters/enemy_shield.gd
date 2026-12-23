@@ -41,6 +41,7 @@ func _ready() -> void:
 		telegraph_time = config.telegraph_time
 	bash_shape.disabled = true
 	bash_hitbox.body_entered.connect(_on_bash_hitbox_body_entered)
+	EventBus.noise_emitted.connect(_on_noise_emitted)
 	alert_label.visible = false
 	flip_root.scale.x = float(_facing)
 
@@ -68,6 +69,8 @@ func _physics_process(delta: float) -> void:
 			_process_stunned(delta)
 
 	move_and_slide()
+	var target_lean: float = clampf((velocity.x / maxf(1.0, move_speed)) * 0.065, -0.09, 0.09)
+	flip_root.rotation = lerpf(flip_root.rotation, target_lean, clampf(delta * 12.0, 0.0, 1.0))
 
 
 func take_katana_hit(slash_dir: Vector2, attacker_pos: Vector2) -> void:
@@ -131,7 +134,7 @@ func force_kill(impact_dir: Vector2) -> void:
 
 func _process_patrol(delta: float, player: Node2D) -> void:
 	velocity.x = float(_facing) * move_speed * 0.55
-	_animate(delta, 0, 1, 5.0)
+	_animate(delta, 4, 9, 6.5)
 	if is_on_wall() or (is_on_floor() and not floor_ray.is_colliding()):
 		_set_facing(-_facing)
 	if player != null and global_position.distance_to(player.global_position) <= detect_range and absf(player.global_position.y - global_position.y) < 75.0 and _has_line_of_sight(player):
@@ -152,25 +155,25 @@ func _process_chase(delta: float, player: Node2D) -> void:
 	if absf(dx) > 14.0 and _cooldown_timer <= 0.65:
 		_set_facing(1 if dx > 0.0 else -1)
 
-	if dist <= bash_range and _cooldown_timer <= 0.0:
+	if dist <= bash_range and absf(player.global_position.y - global_position.y) < 36.0 and _cooldown_timer <= 0.0:
 		_state = State.TELEGRAPH
 		_state_timer = telegraph_time
 		velocity.x = 0.0
-		sprite.frame = 1
+		sprite.frame = 10
 		return
 
 	if is_on_floor() and not floor_ray.is_colliding():
 		velocity.x = 0.0
-		_animate(delta, 0, 1, 3.0)
+		_animate(delta, 0, 3, 4.5)
 	else:
 		velocity.x = float(_facing) * move_speed
-		_animate(delta, 0, 1, 6.5)
+		_animate(delta, 4, 9, 8.0)
 
 
 func _process_telegraph(delta: float) -> void:
 	velocity.x = 0.0
 	_state_timer -= delta
-	sprite.frame = 1
+	sprite.frame = 10
 	var pulse: float = 0.5 + 0.5 * sin(_state_timer * 30.0)
 	sprite.modulate = Color(1.0 + 0.8 * pulse, 0.5 + 0.3 * pulse, 0.5, 1.0)
 	if _state_timer <= 0.0:
@@ -186,7 +189,8 @@ func _process_telegraph(delta: float) -> void:
 func _process_bash(delta: float) -> void:
 	_state_timer -= delta
 	velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
-	sprite.frame = 1 if _state_timer > 0.11 else 0
+	if anim_player == null or not anim_player.is_playing():
+		_animate(delta, 10, 13, 16.0)
 	if _state_timer <= 0.0:
 		_cooldown_timer = 1.05
 		_state = State.RECOVER
@@ -196,7 +200,7 @@ func _process_bash(delta: float) -> void:
 func _process_recover(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 520.0 * delta)
 	_state_timer -= delta
-	sprite.frame = 0
+	_animate(delta, 0, 3, 4.5)
 	if _state_timer <= 0.0:
 		_state = State.CHASE
 
@@ -217,12 +221,39 @@ func _on_bash_hitbox_body_entered(body: Node) -> void:
 		body.call("kill", Vector2(float(_facing), 0.0))
 
 
+func _on_noise_emitted(origin: Vector2, radius: float) -> void:
+	if _dead or _state != State.PATROL:
+		return
+	if global_position.distance_to(origin) <= radius and absf(origin.y - global_position.y) < 72.0:
+		_set_facing(1 if origin.x >= global_position.x else -1)
+		_state = State.CHASE
+		alert_label.text = "?"
+		alert_label.add_theme_color_override("font_color", Color("#ffbe0b"))
+		alert_label.visible = true
+
+
 func _has_line_of_sight(player: Node2D) -> bool:
+	if _is_blocked_by_floor_below(player):
+		return false
 	if vision_ray == null:
 		return true
 	vision_ray.target_position = vision_ray.to_local(player.global_position + Vector2(0, -18))
 	vision_ray.force_raycast_update()
 	return not vision_ray.is_colliding()
+
+
+func _is_blocked_by_floor_below(player: Node2D) -> bool:
+	if player.global_position.y <= global_position.y + 18.0:
+		return false
+	var stage: Node = get_parent().get_parent() if get_parent() != null else null
+	if stage != null and stage.has_node("SolidTileLayer"):
+		var tile_layer: TileMapLayer = stage.get_node("SolidTileLayer") as TileMapLayer
+		if tile_layer != null:
+			var foot_cell: Vector2i = tile_layer.local_to_map(tile_layer.to_local(global_position + Vector2(0, 4)))
+			var atlas: Vector2i = tile_layer.get_cell_atlas_coords(foot_cell)
+			if atlas == Vector2i(3, 0) or atlas == Vector2i(3, 1):
+				return true
+	return false
 
 
 func _set_facing(dir: int) -> void:

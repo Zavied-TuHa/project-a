@@ -40,6 +40,7 @@ func _ready() -> void:
 	laser_line.top_level = true
 	laser_line.visible = false
 	alert_label.visible = false
+	EventBus.noise_emitted.connect(_on_noise_emitted)
 	flip_root.scale.x = float(_facing)
 
 
@@ -63,6 +64,7 @@ func _physics_process(delta: float) -> void:
 			_process_stunned(delta)
 
 	move_and_slide()
+	flip_root.rotation = lerpf(flip_root.rotation, 0.0, clampf(delta * 10.0, 0.0, 1.0))
 
 
 func take_katana_hit(slash_dir: Vector2, _attacker_pos: Vector2) -> void:
@@ -103,8 +105,8 @@ func force_kill(impact_dir: Vector2) -> void:
 
 
 func _process_idle(delta: float, player: Node2D) -> void:
-	_anim_timer += delta * 4.0
-	sprite.frame = int(_anim_timer) % 2
+	_anim_timer += delta * 5.5
+	sprite.frame = int(_anim_timer) % 4
 	laser_line.visible = false
 
 	if player == null or GameManager.is_player_dead:
@@ -122,7 +124,13 @@ func _process_idle(delta: float, player: Node2D) -> void:
 
 func _process_aim(delta: float, player: Node2D) -> void:
 	_state_timer -= delta
-	sprite.frame = 1 if _state_timer < aim_duration * 0.4 else 0
+	sprite.frame = 11 if _state_timer < aim_duration * 0.45 else 10
+
+	if player != null and _is_blocked_by_floor_below(player):
+		laser_line.visible = false
+		alert_label.visible = false
+		_state = State.IDLE
+		return
 
 	if player != null and _state_timer > 0.12:
 		var target_pos: Vector2 = player.global_position + Vector2(0, -13)
@@ -146,15 +154,19 @@ func _process_aim(delta: float, player: Node2D) -> void:
 
 	if _state_timer <= 0.0:
 		laser_line.visible = false
+		if player != null and _is_blocked_by_floor_below(player):
+			_state = State.IDLE
+			return
 		_fire_bullet()
+		flip_root.rotation = float(-_facing) * 0.12
 		_state = State.SHOOT
-		_state_timer = 0.20
+		_state_timer = 0.22
 		_cooldown_timer = fire_cooldown
 
 
 func _process_shoot(delta: float) -> void:
 	_state_timer -= delta
-	sprite.frame = 1 if _state_timer > 0.10 else 0
+	sprite.frame = 12 if _state_timer > 0.11 else 13
 	if _state_timer <= 0.0:
 		alert_label.visible = false
 		_state = State.IDLE
@@ -183,12 +195,39 @@ func _fire_bullet() -> void:
 	Juice.screen_shake(2.5, 0.08, -_locked_dir)
 
 
+func _on_noise_emitted(origin: Vector2, radius: float) -> void:
+	if _dead or _state != State.IDLE:
+		return
+	if global_position.distance_to(origin) <= radius and absf(origin.y - global_position.y) < 72.0:
+		_set_facing(1 if origin.x >= global_position.x else -1)
+		alert_label.text = "?"
+		alert_label.add_theme_color_override("font_color", Color("#ffbe0b"))
+		alert_label.visible = true
+
+
 func _has_line_of_sight(player: Node2D) -> bool:
+	if _is_blocked_by_floor_below(player):
+		return false
 	if vision_ray == null:
 		return true
 	vision_ray.target_position = vision_ray.to_local(player.global_position + Vector2(0, -18))
 	vision_ray.force_raycast_update()
 	return not vision_ray.is_colliding()
+
+
+func _is_blocked_by_floor_below(player: Node2D) -> bool:
+	# Chặn Gunner bắn/chiếu laser xuyên thẳng xuống qua bệ 1 chiều mà nó đang đứng
+	if player.global_position.y <= global_position.y + 18.0:
+		return false
+	var stage: Node = get_parent().get_parent() if get_parent() != null else null
+	if stage != null and stage.has_node("SolidTileLayer"):
+		var tile_layer: TileMapLayer = stage.get_node("SolidTileLayer") as TileMapLayer
+		if tile_layer != null:
+			var foot_cell: Vector2i = tile_layer.local_to_map(tile_layer.to_local(global_position + Vector2(0, 4)))
+			var atlas: Vector2i = tile_layer.get_cell_atlas_coords(foot_cell)
+			if atlas == Vector2i(3, 0) or atlas == Vector2i(3, 1):
+				return true
+	return false
 
 
 func _set_facing(dir: int) -> void:
