@@ -1,32 +1,33 @@
 class_name StageBase
 extends Node2D
 
-## Nền chung cho 3 màn Neo-Noir (stage_01..03):
-## Quản lý mục tiêu, mở ExitZone, Camera Look-Ahead theo chuột, mưa chéo, đèn neon nhấp nháy & dây điện đung đưa.
+## Nền chung cho 3 màn Neo-Noir lắp ráp mô-đun bằng TileMapLayer + Parallax2D + Modular Props.
+## Không dùng ảnh nền phẳng tĩnh; toàn bộ va chạm & đổ bóng đi qua neon_noir_tileset.tres.
 
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const VHS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/vhs_overlay.tscn")
 
 @export var stage_index: int = 0
-@export var stage_title: String = "01 // NEON RAIN CORRIDOR"
-@export var rain_amount: int = 85
+@export var stage_title: String = "01 // TOKYO RAIN BALCONY"
+@export var rain_amount: int = 95
 @export var floor_y: float = 320.0
 
+@onready var wall_deco_layer: TileMapLayer = $WallDecoTileLayer
+@onready var solid_tile_layer: TileMapLayer = $SolidTileLayer
 @onready var enemies_container: Node2D = $Enemies
 @onready var exit_zone: Area2D = $ExitZone
 @onready var player: Player = $Player
 @onready var camera: Camera2D = $Camera2D
-@onready var bg_mid: Sprite2D = get_node_or_null("Background/BgMid") as Sprite2D
-@onready var lighting_node: Node2D = get_node_or_null("Lighting") as Node2D
 
 var _remaining_enemies: int = 0
 var _time: float = 0.0
 var _cables: Array[Line2D] = []
-var _light_base_energies: Dictionary = {}
 
 
 func _ready() -> void:
 	GameManager.current_stage_index = stage_index
+	_build_modular_tilemap()
+
 	add_child(HUD_SCENE.instantiate())
 	add_child(VHS_OVERLAY_SCENE.instantiate())
 	EventBus.enemy_killed.connect(_on_enemy_killed)
@@ -38,15 +39,56 @@ func _ready() -> void:
 
 	_setup_rain()
 	_setup_swaying_cables()
-	_cache_lights()
 
 
 func _process(delta: float) -> void:
 	_time += delta
 	_update_camera_lookahead(delta)
-	_update_parallax()
-	_update_flickering_lights()
 	_update_swaying_cables()
+
+
+func _build_modular_tilemap() -> void:
+	# Viền kín phòng đấu (40x23 tiles @ 16x16 = 640x368)
+	_paint_rect(solid_tile_layer, 0, 20, 40, 1, Vector2i(0, 0)) # Sàn ướt Cyan
+	_paint_rect(solid_tile_layer, 0, 21, 40, 2, Vector2i(1, 0)) # Nền bê tông sâu
+	_paint_rect(solid_tile_layer, 0, 0, 1, 20, Vector2i(2, 0))  # Tường trái
+	_paint_rect(solid_tile_layer, 39, 0, 1, 20, Vector2i(2, 0)) # Tường phải
+	_paint_rect(solid_tile_layer, 0, 0, 40, 1, Vector2i(4, 1))  # Dầm trần
+
+	match stage_index:
+		0:
+			# STAGE 01: Hành lang Tokyo trong nhà (trái) + Ban công mưa Neon (phải)
+			_paint_rect(wall_deco_layer, 1, 12, 18, 5, Vector2i(4, 0))  # Tường vữa lạnh trên
+			_paint_rect(wall_deco_layer, 1, 17, 18, 3, Vector2i(5, 0))  # Tường ốp xanh thẫm dưới
+			_paint_rect(wall_deco_layer, 2, 13, 4, 3, Vector2i(0, 1))   # Cửa sổ rèm tím
+			_paint_rect(solid_tile_layer, 1, 11, 18, 1, Vector2i(4, 1)) # Mái hành lang (chắn sáng!)
+			_paint_rect(wall_deco_layer, 20, 19, 19, 1, Vector2i(1, 1)) # Lan can sắt ban công
+			_paint_rect(solid_tile_layer, 20, 20, 5, 1, Vector2i(2, 1)) # Phản chiếu sàn Magenta dưới biển hiệu
+			_paint_rect(solid_tile_layer, 23, 15, 11, 1, Vector2i(3, 0)) # Sàn thép 1 chiều dẫn lên mái
+		1:
+			# STAGE 02: Ga tàu ngầm / Kho công nghiệp nhiều tầng + Tường Wall-Jump
+			_paint_rect(wall_deco_layer, 1, 10, 38, 10, Vector2i(5, 1)) # Tường sắt công nghiệp
+			_paint_rect(solid_tile_layer, 1, 15, 10, 1, Vector2i(3, 0)) # Sàn 1 chiều trái
+			_paint_rect(solid_tile_layer, 29, 15, 10, 1, Vector2i(3, 0)) # Sàn 1 chiều phải
+			_paint_rect(solid_tile_layer, 13, 7, 1, 8, Vector2i(2, 0))  # Trụ tường bật Wall-Jump
+			_paint_rect(solid_tile_layer, 14, 10, 13, 1, Vector2i(3, 1)) # Cầu thép vàng tầng trên
+			_paint_rect(solid_tile_layer, 18, 20, 6, 1, Vector2i(2, 1))
+		2:
+			# STAGE 03: Tầng thượng tháp trung tâm (mưa lớn + Helipad cao)
+			_paint_rect(wall_deco_layer, 1, 19, 38, 1, Vector2i(1, 1))  # Lan can sân thượng
+			_paint_rect(solid_tile_layer, 4, 15, 10, 1, Vector2i(3, 0)) # Bệ thép trái
+			_paint_rect(solid_tile_layer, 26, 15, 10, 1, Vector2i(3, 0)) # Bệ thép phải
+			_paint_rect(solid_tile_layer, 14, 11, 12, 1, Vector2i(3, 1)) # Sân đáp trực thăng (vàng)
+			_paint_rect(solid_tile_layer, 27, 8, 1, 7, Vector2i(2, 0))  # Trụ Wall-Jump phải
+			_paint_rect(solid_tile_layer, 14, 20, 12, 1, Vector2i(2, 1))
+
+
+func _paint_rect(layer: TileMapLayer, x0: int, y0: int, w: int, h: int, atlas_coords: Vector2i) -> void:
+	if layer == null:
+		return
+	for y in range(y0, y0 + h):
+		for x in range(x0, x0 + w):
+			layer.set_cell(Vector2i(x, y), 0, atlas_coords)
 
 
 func _on_enemy_killed(_enemy: Node2D, _pos: Vector2) -> void:
@@ -71,11 +113,6 @@ func _update_camera_lookahead(delta: float) -> void:
 		clampf(mouse_rel.y * 0.04, -8.0, 8.0)
 	)
 	camera.position = camera.position.lerp(Vector2(320.0, 180.0) + look_offset, clampf(delta * 8.0, 0.0, 1.0))
-
-
-func _update_parallax() -> void:
-	if bg_mid != null and is_instance_valid(player):
-		bg_mid.position.x = 320.0 + (player.global_position.x - 320.0) * -0.045
 
 
 func _setup_rain() -> void:
@@ -131,26 +168,3 @@ func _update_swaying_cables() -> void:
 			var q1: Vector2 = mid.lerp(p1, t)
 			pts.append(q0.lerp(q1, t))
 		cable.points = pts
-
-
-func _cache_lights() -> void:
-	if lighting_node == null:
-		return
-	for child in lighting_node.get_children():
-		if child is PointLight2D:
-			_light_base_energies[child.get_instance_id()] = (child as PointLight2D).energy
-
-
-func _update_flickering_lights() -> void:
-	if lighting_node == null:
-		return
-	var idx: int = 0
-	for child in lighting_node.get_children():
-		if child is PointLight2D:
-			var pl: PointLight2D = child as PointLight2D
-			var base_e: float = float(_light_base_energies.get(pl.get_instance_id(), 1.1))
-			# Nhấp nháy đèn neon huỳnh quang nhẹ, không gây chói
-			var wave: float = sin(_time * (5.5 + float(idx) * 2.1)) * 0.08
-			var glitch: float = -0.22 if (int(_time * 17.0 + float(idx) * 11.0) % 37 == 0) else 0.0
-			pl.energy = maxf(0.35, base_e + wave + glitch)
-			idx += 1

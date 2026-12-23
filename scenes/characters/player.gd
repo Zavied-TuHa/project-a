@@ -9,7 +9,7 @@ const TEX_RUN: Texture2D = preload("res://assets/sprites/player/player_run.png")
 const TEX_JUMP_FALL: Texture2D = preload("res://assets/sprites/player/player_jump_fall.png")
 const TEX_ATTACK: Texture2D = preload("res://assets/sprites/player/player_attack.png")
 const TEX_DASH: Texture2D = preload("res://assets/sprites/player/player_dash.png")
-const THROWABLE_SCENE: PackedScene = preload("res://scenes/interactables/throwable_item.tscn")
+const THROWABLE_SCENE: PackedScene = preload("res://scenes/props/throwable_item.tscn")
 
 @export_group("Movement & Wall-Jump")
 @export var move_speed: float = 195.0
@@ -42,6 +42,7 @@ const THROWABLE_SCENE: PackedScene = preload("res://scenes/interactables/throwab
 @onready var slash_hitbox: Area2D = $SlashPivot/SlashHitbox
 @onready var slash_shape: CollisionShape2D = $SlashPivot/SlashHitbox/CollisionShape2D
 @onready var scarf_line: Line2D = $ScarfLine
+@onready var anim_player: AnimationPlayer = $AnimationPlayer
 
 var facing_dir: int = 1
 var is_dead: bool = false
@@ -260,7 +261,6 @@ func _start_slash() -> void:
 	_slash_hit_ids.clear()
 
 	slash_pivot.rotation = _slash_dir.angle()
-	slash_shape.disabled = false
 	velocity = _slash_dir * slash_lunge_speed
 
 	AudioManager.play_sfx(&"slash")
@@ -268,6 +268,11 @@ func _start_slash() -> void:
 	_spawn_afterimage(Color(1.0, 0.16, 0.52, 0.5))
 	_play_squash(Vector2(1.20, 0.86), 0.10)
 	_set_anim(&"attack")
+	if anim_player != null and anim_player.has_animation(&"attack"):
+		anim_player.stop()
+		anim_player.play(&"attack")
+	else:
+		slash_shape.disabled = false
 
 
 func _process_slash_lunge(delta: float) -> void:

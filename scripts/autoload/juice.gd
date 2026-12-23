@@ -33,6 +33,12 @@ func hitstop(duration: float = 0.05) -> void:
 func flash_white(target: CanvasItem, duration: float = 0.09) -> void:
 	if not is_instance_valid(target):
 		return
+	if target.material is ShaderMaterial:
+		var mat: ShaderMaterial = target.material as ShaderMaterial
+		mat.set_shader_parameter("flash_amount", 1.0)
+		var tw: Tween = target.create_tween()
+		tw.tween_method(func(v: float) -> void: mat.set_shader_parameter("flash_amount", v), 1.0, 0.0, duration)
+		return
 	target.modulate = Color(2.8, 2.8, 2.8, 1.0)
 	var tween: Tween = target.create_tween()
 	tween.tween_property(target, "modulate", Color.WHITE, duration)

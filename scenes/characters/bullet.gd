@@ -52,6 +52,6 @@ func _on_body_entered(body: Node) -> void:
 		queue_free()
 		return
 
-	if body is StaticBody2D:
+	if body is TileMapLayer or body is StaticBody2D:
 		Juice.spawn_hit_spark(global_position, Color("#ffbe0b"))
 		queue_free()

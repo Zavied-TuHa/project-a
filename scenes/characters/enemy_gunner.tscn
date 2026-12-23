@@ -1,7 +1,14 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene load_steps=6 format=3]
 
 [ext_resource type="Script" path="res://scenes/characters/enemy_gunner.gd" id="1_egun"]
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/gunner_sheet.png" id="2_tex"]
+[ext_resource type="Shader" path="res://assets/shaders/hit_flash.gdshader" id="3_hf"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hf"]
+resource_local_to_scene = true
+shader = ExtResource("3_hf")
+shader_parameter/flash_amount = 0.0
+shader_parameter/flash_color = Color(1, 1, 1, 1)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(16, 36)
@@ -15,6 +22,7 @@ script = ExtResource("1_egun")
 [node name="FlipRoot" type="Node2D" parent="."]
 
 [node name="Sprite2D" type="Sprite2D" parent="FlipRoot"]
+material = SubResource("ShaderMaterial_hf")
 position = Vector2(0, -32)
 texture = ExtResource("2_tex")
 hframes = 2

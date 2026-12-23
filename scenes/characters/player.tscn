@@ -1,7 +1,18 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=11 format=3]
 
 [ext_resource type="Script" path="res://scenes/characters/player.gd" id="1_player"]
 [ext_resource type="Texture2D" path="res://assets/sprites/player/player_idle.png" id="2_idle"]
+[ext_resource type="Shader" path="res://assets/shaders/hit_flash.gdshader" id="3_hf"]
+
+[sub_resource type="Curve" id="Curve_scarf"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.35), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hf"]
+resource_local_to_scene = true
+shader = ExtResource("3_hf")
+shader_parameter/flash_amount = 0.0
+shader_parameter/flash_color = Color(1, 1, 1, 1)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_slash"]
 size = Vector2(36, 30)
@@ -9,9 +20,39 @@ size = Vector2(36, 30)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
 size = Vector2(14, 38)
 
-[sub_resource type="Curve" id="Curve_scarf"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.35), 0.0, 0.0, 0, 0]
-point_count = 2
+[sub_resource type="Animation" id="Animation_attack"]
+resource_name = "attack"
+length = 0.18
+step = 0.01
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SlashPivot/SlashHitbox/CollisionShape2D:disabled")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.02, 0.13),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [true, false, true]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("VisualPivot/FlipRoot/Sprite2D:frame")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.03, 0.11),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 1,
+"values": [0, 1, 2]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_player"]
+_data = {
+&"attack": SubResource("Animation_attack")
+}
 
 [node name="Player" type="CharacterBody2D"]
 z_index = 12
@@ -33,6 +74,7 @@ end_cap_mode = 2
 [node name="FlipRoot" type="Node2D" parent="VisualPivot"]
 
 [node name="Sprite2D" type="Sprite2D" parent="VisualPivot/FlipRoot"]
+material = SubResource("ShaderMaterial_hf")
 position = Vector2(0, -32)
 texture = ExtResource("2_idle")
 hframes = 2
@@ -52,3 +94,8 @@ disabled = true
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -19)
 shape = SubResource("RectangleShape2D_body")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries = {
+&"": SubResource("AnimationLibrary_player")
+}
