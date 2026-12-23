@@ -1,28 +1,32 @@
-# Project A — Neo-Noir 2D Action Platformer (Katana ZERO Style)
+# Project A — Katana ZERO-Inspired Neo-Noir 2D Action (Godot 4.8)
 
-Tựa game hành động 2D Neo-Noir nhịp độ cao phát triển trên **Godot 4.8-stable (GDScript)**, độ phân giải ảo **640×360** (`Nearest`, integer scale x2/x3), Renderer **Compatibility (OpenGL 3.3)** tối ưu 60 FPS trên GTX 960M / 8 GB RAM.
+**Project A** là game hành động 2D side-scrolling tốc độ cao lấy cảm hứng trực tiếp từ *Katana ZERO*: 1-hit-kill, chém katana 360° kèm Slash Lunge, phản đạn (Bullet Deflect), Chronos slow-motion (`0.28x`), lăn né i-frame, đạp/chém cửa gỗ, vỡ kính, thùng nổ dây chuyền, bẫy tia laser, và tua băng VHS Rewind khi chết.
 
-## 1. Cơ chế cốt lõi (Katana ZERO Standard)
-- **1-Hit-Kill & VHS Rewind:** Cả người chơi và kẻ địch thường đều hạ gục trong 1 đòn chí mạng. Khi chết, hệ thống tự động phát hiệu ứng **VHS Rewind (`0.4s`)** tua nhanh lại đầu ải tức thì (hoặc bấm `R` để chơi lại ngay).
-- **Chém Katana theo hướng chuột & Phản đạn (Bullet Deflect):** Chém 360° theo vị trí con trỏ chuột kèm *slash lunge* và vệt kiếm lưỡi liềm; chém trúng đạn địch sẽ **phản đạn bay ngược lại** giết địch với Hitstop mạnh (`0.06s`), tia lửa vàng và tiếng *"KENG!"*.
-- **Chronos (Slow-Motion):** Nhấn giữ `Chuột phải` / `Q` / `K` làm chậm thời gian toàn màn (`time_scale = 0.28`), phủ sắc xanh lạnh/tím và hạ pitch âm thanh.
-- **Di chuyển sắc bén:** Coyote Time (`0.11s`), Jump Buffer (`0.11s`), Variable Jump Height, **Wall-Slide & Wall-Jump**, và **Lăn né (Roll i-frame)** xuyên đạn & kẻ địch.
-- **Tương tác môi trường:** Đạp/chém văng cửa gỗ làm choáng địch phía sau; nhặt và ném vật thể (`E` / `Chuột giữa`) để phá thế lính khiên hoặc hạ địch từ xa.
+## Cấu hình & Môi trường cố định
+- **Engine:** Godot 4.8-stable Standard (GDScript)
+- **Renderer:** `gl_compatibility` (OpenGL 3.3), tối ưu 60 FPS trên `i5-6300HQ / 8 GB RAM / GTX 960M`
+- **Độ phân giải:** Viewport ảo `640×360` (scale nguyên `x2` lên `1280×720`, `Default Texture Filter = Nearest`)
 
-## 2. Phím điều khiển
-| Hành động | Phím |
+## 5 Màn chơi cuộn ngang (`1280px – 1920px`)
+1. `stage_01.tscn` — **01 // RAIN ALLEY** (`1280×360`): 3 phòng mưa đêm nối bằng cửa gỗ, làm quen chém & phản đạn.
+2. `stage_02.tscn` — **02 // SUBWAY DEPOT** (`1600×360`): Kho ga ngầm công nghiệp, thùng nổ (`ExplosiveBarrel`), bệ 2 tầng, Shield Guard.
+3. `stage_03.tscn` — **03 // NEON HOTEL** (`1600×360`): Hành lang khách sạn Neo-Noir, vách kính vỡ (`BreakableGlass`), hành lang phản đạn đôi.
+4. `stage_04.tscn` — **04 // FACTORY SKYLINE** (`1920×360`): Nhà máy trên cao kết hợp bẫy tia laser (`LaserTrap`), thùng nổ & bệ nhiều tầng.
+5. `stage_05.tscn` — **05 // TOWER PENTHOUSE** (`1920×360`): Bão mưa tầng thượng + **Mini-Boss Elite Samurai Guard** (đấu kiếm 2 nhịp CLASH → BREAK!) trước màn tổng kết `TAPE COMPLETE // 05 STAGES`.
+
+## Điều khiển chuẩn
+| Phím | Chức năng |
 | :--- | :--- |
-| Di chuyển | `A` / `D` hoặc `←` / `→` |
-| Nhảy / Wall-Jump | `Space` / `W` / `↑` |
-| Tụt xuyên bệ 1 chiều (Drop-Through) | `S + Space` hoặc `↓ + Space` |
-| Lăn né (Roll i-frame) | `Shift` |
-| Chém Katana 360° (theo chuột) / Phản đạn | `Chuột trái` |
-| Chém Katana theo hướng phím | `J` / `X` |
-| Chronos Slow-Motion (0.28x + Low-Pass) | `Chuột phải` / `Q` / `K` |
-| Nhặt & Ném vật thể | `E` / `Chuột giữa` |
-| Tua băng VHS Rewind chơi lại tức thì | `R` |
+| `A / D` hoặc `← / →` | Di chuyển |
+| `Space / W / ↑` | Nhảy (Coyote Time + Jump Buffer) & Wall-Jump |
+| `S + Space` / `↓ + Space` | Rơi xuyên bệ 1 chiều (Drop-Through) |
+| `Shift` | Lăn né i-frame (xuyên đạn, xuyên laser, đạp cửa/kính) |
+| `Chuột trái` | Chém Katana 360° theo chuột + Phản đạn |
+| `J / X` | Chém Katana theo hướng phím |
+| Giữ `Chuột phải / Q / K` | Chronos Slow-Motion (`0.28x` + Low-Pass Filter) |
+| `E / Chuột giữa` | Nhặt & Ném chai/dao |
+| `R` | VHS Rewind tức thì |
 
-## 3. Ba màn chơi Neo-Noir
-1. **Stage 01 — Neon Rain Corridor:** Hành lang mưa đêm, cửa gỗ phá được, Gangster & Gunner.
-2. **Stage 02 — Subway Industrial Depot:** Kho tàu ngầm nhiều tầng, tường Wall-Jump, vật ném & Shield Guard.
-3. **Stage 03 — Central Tower Rooftop:** Tầng thượng mưa lớn, combat dồn dập kết hợp Gangster, Gunner và Shield Guard.
+## Kiểm thử tự động
+- Kiểm tra sprite đa frame: `powershell -ExecutionPolicy Bypass -File tools/validate_sprites.ps1`
+- Kiểm tra 5 màn chơi (LOS, chống bắn xuyên sàn, kiểm tra độ cao bệ nhảy): `E:\Godot\Godot_v4.8-stable_win64_console.exe --headless --path "E:/Games/project-a" --script res://tools/qa_verify_stages.gd`

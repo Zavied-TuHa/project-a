@@ -1,24 +1,23 @@
-[gd_scene load_steps=19 format=3]
+[gd_scene load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/stage_base.gd" id="1_sb"]
 [ext_resource type="TileSet" path="res://resources/tilesets/neon_noir_tileset.tres" id="2_ts"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_sky.png" id="3_sky"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_city.png" id="4_city"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_mist.png" id="5_mist"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/fuse_box.png" id="6_fuse"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/trash_can.png" id="7_trash"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/hotel_sign.png" id="17_hotel"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_1.png" id="18_cb1"]
-[ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="19_ab"]
-[ext_resource type="PackedScene" path="res://scenes/props/fluorescent_light.tscn" id="8_fl"]
-[ext_resource type="PackedScene" path="res://scenes/props/neon_sign.tscn" id="9_ns"]
-[ext_resource type="PackedScene" path="res://scenes/props/rain_puddle.tscn" id="10_pud"]
-[ext_resource type="PackedScene" path="res://scenes/props/destructible_door.tscn" id="11_door"]
-[ext_resource type="PackedScene" path="res://scenes/props/throwable_item.tscn" id="12_item"]
-[ext_resource type="PackedScene" path="res://scenes/props/exit_zone.tscn" id="13_exit"]
-[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="14_pl"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemy_gangster.tscn" id="15_eg"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemy_gunner.tscn" id="16_egun"]
+[ext_resource type="PackedScene" path="res://scenes/props/fluorescent_light.tscn" id="6_fl"]
+[ext_resource type="PackedScene" path="res://scenes/props/neon_sign.tscn" id="7_ns"]
+[ext_resource type="PackedScene" path="res://scenes/props/rain_puddle.tscn" id="8_pud"]
+[ext_resource type="PackedScene" path="res://scenes/props/destructible_door.tscn" id="9_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/throwable_item.tscn" id="10_item"]
+[ext_resource type="PackedScene" path="res://scenes/props/exit_zone.tscn" id="11_exit"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="12_pl"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_gangster.tscn" id="13_eg"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_gunner.tscn" id="14_egun"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/banner_open.png" id="15_bs"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_1.png" id="16_cb1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="17_ba"]
+[ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="18_ab"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -29,15 +28,16 @@ glow_bloom = 0.12
 [node name="Stage01" type="Node2D"]
 script = ExtResource("1_sb")
 stage_index = 0
-stage_title = "01 // TOKYO RAIN BALCONY"
-rain_amount = 95
+stage_title = "01 // RAIN ALLEY"
+stage_width = 1280.0
+rain_amount = 105
 floor_y = 320.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_noir")
 
 [node name="CanvasModulate" type="CanvasModulate" parent="."]
-color = Color(0.58, 0.58, 0.74, 1)
+color = Color(0.56, 0.56, 0.72, 1)
 
 [node name="ParallaxSky" type="Parallax2D" parent="."]
 z_index = -30
@@ -76,88 +76,91 @@ tile_set = ExtResource("2_ts")
 
 [node name="Props" type="Node2D" parent="."]
 
-[node name="FuseBox" type="Sprite2D" parent="Props"]
-z_index = 2
-position = Vector2(120, 260)
-texture = ExtResource("6_fuse")
-
-[node name="TrashCan" type="Sprite2D" parent="Props"]
-z_index = 2
-position = Vector2(138, 309)
-texture = ExtResource("7_trash")
-
 [node name="ControlBox1" type="Sprite2D" parent="Props"]
 z_index = 2
-position = Vector2(248, 304)
-texture = ExtResource("18_cb1")
+position = Vector2(140, 304)
+texture = ExtResource("16_cb1")
 
-[node name="HotelSign" type="Sprite2D" parent="Props"]
+[node name="BannerSushi" type="Sprite2D" parent="Props"]
 z_index = 2
-position = Vector2(560, 148)
-scale = Vector2(0.85, 0.85)
-texture = ExtResource("17_hotel")
+position = Vector2(560, 210)
+texture = ExtResource("15_bs")
 
-[node name="AnimatedBanner1" parent="Props" instance=ExtResource("19_ab")]
-position = Vector2(416, 178)
+[node name="AnimatedBanner1" parent="Props" instance=ExtResource("18_ab")]
+position = Vector2(960, 198)
 
-[node name="Fluorescent1" parent="Props" instance=ExtResource("8_fl")]
-position = Vector2(84, 196)
+[node name="BannerArrow" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(1170, 240)
+texture = ExtResource("17_ba")
 
-[node name="Fluorescent2" parent="Props" instance=ExtResource("8_fl")]
-position = Vector2(216, 196)
+[node name="Fluorescent1" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(190, 182)
 
-[node name="NeonTokyo" parent="Props" instance=ExtResource("9_ns")]
-position = Vector2(314, 224)
+[node name="Neon1" parent="Props" instance=ExtResource("7_ns")]
+position = Vector2(610, 200)
 is_magenta = true
 
-[node name="NeonCyan" parent="Props" instance=ExtResource("9_ns")]
-position = Vector2(334, 226)
-is_magenta = false
+[node name="Fluorescent2" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(1040, 174)
+light_color = Color(0, 0.941176, 1, 1)
 
-[node name="Puddle1" parent="Props" instance=ExtResource("10_pud")]
-offset_left = 326.0
+[node name="Puddle1" parent="Props" instance=ExtResource("8_pud")]
+offset_left = 520.0
 offset_top = 317.0
-offset_right = 414.0
+offset_right = 640.0
 offset_bottom = 323.0
 
-[node name="Puddle2" parent="Props" instance=ExtResource("10_pud")]
-offset_left = 480.0
+[node name="Puddle2" parent="Props" instance=ExtResource("8_pud")]
+offset_left = 980.0
 offset_top = 317.0
-offset_right = 568.0
+offset_right = 1120.0
 offset_bottom = 323.0
 
-[node name="DestructibleDoor" parent="Props" instance=ExtResource("11_door")]
-position = Vector2(296, 320)
+[node name="Door1" parent="Props" instance=ExtResource("9_door")]
+position = Vector2(424, 320)
 
-[node name="Bottle1" parent="Props" instance=ExtResource("12_item")]
-position = Vector2(168, 312)
+[node name="Door2" parent="Props" instance=ExtResource("9_door")]
+position = Vector2(856, 320)
+
+[node name="Bottle1" parent="Props" instance=ExtResource("10_item")]
+position = Vector2(170, 312)
 item_kind = 0
 
-[node name="Knife1" parent="Props" instance=ExtResource("12_item")]
-position = Vector2(450, 232)
+[node name="Knife1" parent="Props" instance=ExtResource("10_item")]
+position = Vector2(580, 248)
 item_kind = 1
 
 [node name="Enemies" type="Node2D" parent="."]
 
-[node name="Gangster1" parent="Enemies" instance=ExtResource("15_eg")]
-position = Vector2(344, 320)
+[node name="Gangster1" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(310, 320)
 
-[node name="Gunner1" parent="Enemies" instance=ExtResource("16_egun")]
-position = Vector2(548, 320)
+[node name="GangsterDoor1" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(458, 320)
 
-[node name="Gangster2" parent="Enemies" instance=ExtResource("15_eg")]
-position = Vector2(465, 240)
+[node name="GangsterCatwalk" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(610, 256)
 
-[node name="ExitZone" parent="." instance=ExtResource("13_exit")]
-position = Vector2(598, 320)
+[node name="GunnerRoom2" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(780, 320)
 
-[node name="Player" parent="." instance=ExtResource("14_pl")]
+[node name="GangsterRoom3" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(980, 320)
+
+[node name="GunnerRoom3" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(1140, 256)
+
+[node name="ExitZone" parent="." instance=ExtResource("11_exit")]
+position = Vector2(1232, 320)
+
+[node name="Player" parent="." instance=ExtResource("12_pl")]
 position = Vector2(64, 320)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(320, 180)
 limit_left = 0
 limit_top = 0
-limit_right = 640
+limit_right = 1280
 limit_bottom = 360
 limit_smoothed = true

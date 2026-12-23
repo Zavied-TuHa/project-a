@@ -6,12 +6,16 @@ const STAGES: Array[String] = [
 	"res://scenes/levels/stage_01.tscn",
 	"res://scenes/levels/stage_02.tscn",
 	"res://scenes/levels/stage_03.tscn",
+	"res://scenes/levels/stage_04.tscn",
+	"res://scenes/levels/stage_05.tscn",
 ]
 
 const STAGE_TITLES: Array[String] = [
-	"01 // NEON RAIN CORRIDOR",
+	"01 // RAIN ALLEY",
 	"02 // SUBWAY DEPOT",
-	"03 // CENTRAL TOWER ROOFTOP",
+	"03 // NEON HOTEL",
+	"04 // FACTORY SKYLINE",
+	"05 // TOWER PENTHOUSE",
 ]
 
 const CHRONOS_MAX: float = 100.0

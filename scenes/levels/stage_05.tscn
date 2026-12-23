@@ -1,0 +1,183 @@
+[gd_scene load_steps=23 format=3]
+
+[ext_resource type="Script" path="res://scenes/levels/stage_base.gd" id="1_sb"]
+[ext_resource type="TileSet" path="res://resources/tilesets/neon_noir_tileset.tres" id="2_ts"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_sky.png" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_city.png" id="4_city"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_mist.png" id="5_mist"]
+[ext_resource type="PackedScene" path="res://scenes/props/fluorescent_light.tscn" id="6_fl"]
+[ext_resource type="PackedScene" path="res://scenes/props/neon_sign.tscn" id="7_ns"]
+[ext_resource type="PackedScene" path="res://scenes/props/rain_puddle.tscn" id="8_pud"]
+[ext_resource type="PackedScene" path="res://scenes/props/destructible_door.tscn" id="9_door"]
+[ext_resource type="PackedScene" path="res://scenes/props/throwable_item.tscn" id="10_item"]
+[ext_resource type="PackedScene" path="res://scenes/props/exit_zone.tscn" id="11_exit"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="12_pl"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_gangster.tscn" id="13_eg"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_gunner.tscn" id="14_egun"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_shield.tscn" id="15_esh"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_elite.tscn" id="16_ee"]
+[ext_resource type="PackedScene" path="res://scenes/props/explosive_barrel.tscn" id="17_bar"]
+[ext_resource type="PackedScene" path="res://scenes/props/laser_trap.tscn" id="18_lt"]
+[ext_resource type="PackedScene" path="res://scenes/props/breakable_glass.tscn" id="19_gl"]
+[ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="20_ab"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="21_ba"]
+
+[sub_resource type="Environment" id="Environment_noir"]
+background_mode = 3
+glow_enabled = true
+glow_intensity = 0.52
+glow_bloom = 0.16
+
+[node name="Stage05" type="Node2D"]
+script = ExtResource("1_sb")
+stage_index = 4
+stage_title = "05 // TOWER PENTHOUSE"
+stage_width = 1920.0
+rain_amount = 155
+floor_y = 320.0
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_noir")
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.5, 0.5, 0.68, 1)
+
+[node name="ParallaxSky" type="Parallax2D" parent="."]
+z_index = -30
+scroll_scale = Vector2(0.05, 0.05)
+repeat_size = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxSky"]
+position = Vector2(320, 180)
+texture = ExtResource("3_sky")
+
+[node name="ParallaxCity" type="Parallax2D" parent="."]
+z_index = -25
+scroll_scale = Vector2(0.2, 0.15)
+repeat_size = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxCity"]
+position = Vector2(320, 180)
+texture = ExtResource("4_city")
+
+[node name="ParallaxMist" type="Parallax2D" parent="."]
+z_index = -20
+scroll_scale = Vector2(0.35, 0.25)
+repeat_size = Vector2(640, 0)
+
+[node name="Sprite2D" type="Sprite2D" parent="ParallaxMist"]
+position = Vector2(320, 180)
+texture = ExtResource("5_mist")
+
+[node name="WallDecoTileLayer" type="TileMapLayer" parent="."]
+z_index = -5
+tile_set = ExtResource("2_ts")
+
+[node name="SolidTileLayer" type="TileMapLayer" parent="."]
+z_index = 0
+tile_set = ExtResource("2_ts")
+
+[node name="Props" type="Node2D" parent="."]
+
+[node name="AnimatedBanner1" parent="Props" instance=ExtResource("20_ab")]
+position = Vector2(720, 186)
+
+[node name="BannerArrow" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(1810, 232)
+texture = ExtResource("21_ba")
+
+[node name="Fluorescent1" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(200, 178)
+
+[node name="Neon2" parent="Props" instance=ExtResource("7_ns")]
+position = Vector2(680, 194)
+is_magenta = true
+
+[node name="Fluorescent3" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(1180, 170)
+light_color = Color(0, 0.941176, 1, 1)
+
+[node name="NeonBoss" parent="Props" instance=ExtResource("7_ns")]
+position = Vector2(1660, 198)
+is_magenta = true
+
+[node name="Puddle1" parent="Props" instance=ExtResource("8_pud")]
+offset_left = 1520.0
+offset_top = 317.0
+offset_right = 1780.0
+offset_bottom = 323.0
+
+[node name="Glass1" parent="Props" instance=ExtResource("19_gl")]
+position = Vector2(296, 320)
+
+[node name="Door1" parent="Props" instance=ExtResource("9_door")]
+position = Vector2(440, 320)
+
+[node name="Laser1" parent="Props" instance=ExtResource("18_lt")]
+position = Vector2(560, 320)
+start_offset = 0.0
+
+[node name="Laser2" parent="Props" instance=ExtResource("18_lt")]
+position = Vector2(690, 320)
+start_offset = 1.35
+
+[node name="Barrel1" parent="Props" instance=ExtResource("17_bar")]
+position = Vector2(790, 320)
+
+[node name="Door2" parent="Props" instance=ExtResource("9_door")]
+position = Vector2(920, 320)
+
+[node name="Glass2" parent="Props" instance=ExtResource("19_gl")]
+position = Vector2(1128, 320)
+
+[node name="Door3" parent="Props" instance=ExtResource("9_door")]
+position = Vector2(1432, 320)
+
+[node name="BarrelBoss" parent="Props" instance=ExtResource("17_bar")]
+position = Vector2(1545, 320)
+
+[node name="Knife1" parent="Props" instance=ExtResource("10_item")]
+position = Vector2(180, 312)
+item_kind = 1
+
+[node name="BottleBoss" parent="Props" instance=ExtResource("10_item")]
+position = Vector2(1490, 312)
+item_kind = 0
+
+[node name="Enemies" type="Node2D" parent="."]
+
+[node name="Gangster1" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(360, 320)
+
+[node name="Gunner2A" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(755, 320)
+
+[node name="Gunner2B" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(855, 320)
+
+[node name="Gangster3" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(1040, 320)
+
+[node name="Shield3" parent="Enemies" instance=ExtResource("15_esh")]
+position = Vector2(1240, 320)
+
+[node name="Gunner3" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(1310, 192)
+
+[node name="EliteSamuraiBoss" parent="Enemies" instance=ExtResource("16_ee")]
+position = Vector2(1710, 320)
+
+[node name="ExitZone" parent="." instance=ExtResource("11_exit")]
+position = Vector2(1872, 320)
+
+[node name="Player" parent="." instance=ExtResource("12_pl")]
+position = Vector2(64, 320)
+
+[node name="Camera2D" type="Camera2D" parent="."]
+position = Vector2(320, 180)
+limit_left = 0
+limit_top = 0
+limit_right = 1920
+limit_bottom = 360
+limit_smoothed = true

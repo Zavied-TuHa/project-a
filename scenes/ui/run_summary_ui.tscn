@@ -54,7 +54,7 @@ offset_right = 270.0
 offset_bottom = 36.0
 theme_override_colors/font_color = Color(1, 0.164706, 0.521569, 1)
 theme_override_font_sizes/font_size = 15
-text = "TAPE COMPLETE // 03 STAGES"
+text = "TAPE COMPLETE // 05 STAGES"
 horizontal_alignment = 1
 
 [node name="StatsLabel" type="Label" parent="Overlay/Panel"]

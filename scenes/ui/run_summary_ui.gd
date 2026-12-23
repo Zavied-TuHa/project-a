@@ -22,7 +22,7 @@ func _on_run_completed(total_time: float, rewind_count: int) -> void:
 
 	var mins: int = int(total_time / 60.0)
 	var secs: float = fmod(total_time, 60.0)
-	var rank: String = "S" if (rewind_count == 0 and total_time <= 65.0) else ("A" if rewind_count <= 2 else "B")
+	var rank: String = "S" if (rewind_count == 0 and total_time <= 140.0) else ("A" if rewind_count <= 4 else "B")
 
 	stats_label.text = "TOTAL TIME:  %02d:%05.2f\nVHS REWINDS: %d" % [mins, secs, rewind_count]
 	rank_label.text = "RANK: %s" % rank

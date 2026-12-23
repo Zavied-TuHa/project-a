@@ -79,6 +79,10 @@ func _on_body_entered(body: Node) -> void:
 		body.call("kick_open", dir)
 		_shatter(dir)
 		return
+	if body.has_method("take_hit"):
+		body.call("take_hit", dir)
+		_shatter(dir)
+		return
 	if body.is_in_group(&"enemies"):
 		if item_kind == ItemKind.KNIFE and body.has_method("force_kill"):
 			body.call("force_kill", dir)

@@ -86,57 +86,85 @@ func _build_modular_tilemap() -> void:
 
 	match stage_index:
 		0:
-			# STAGE 01 (640px): Hành lang Tokyo trong nhà (trái) + Ban công mưa Neon (phải)
-			_paint_rect(wall_deco_layer, 1, 12, 18, 5, Vector2i(4, 0))
-			_paint_rect(wall_deco_layer, 1, 17, 18, 3, Vector2i(5, 0))
-			_paint_rect(wall_deco_layer, 2, 13, 4, 3, Vector2i(0, 1))
-			_paint_rect(solid_tile_layer, 1, 11, 18, 1, Vector2i(4, 1))
-			_paint_rect(wall_deco_layer, 20, 19, 19, 1, Vector2i(1, 1))
-			_paint_rect(solid_tile_layer, 20, 20, 5, 1, Vector2i(2, 1))
-			_paint_rect(solid_tile_layer, 23, 15, 11, 1, Vector2i(3, 0))
+			# STAGE 01 (1280px — 3 phòng nối tiếp): 01 // RAIN ALLEY
+			_paint_rect(wall_deco_layer, 1, 11, 24, 6, Vector2i(4, 0))
+			_paint_rect(wall_deco_layer, 1, 17, 24, 3, Vector2i(5, 0))
+			_paint_rect(wall_deco_layer, 4, 13, 4, 3, Vector2i(0, 1))
+			_paint_rect(solid_tile_layer, 1, 10, 24, 1, Vector2i(4, 1))
+			_paint_rect(solid_tile_layer, 26, 1, 1, 16, Vector2i(2, 0)) # Vách trên Door 1
+			_paint_rect(wall_deco_layer, 27, 19, 25, 1, Vector2i(1, 1))
+			_paint_rect(solid_tile_layer, 32, 16, 12, 1, Vector2i(3, 0)) # Bệ tầng 1 (cao 64px <= 69px!)
+			_paint_rect(solid_tile_layer, 35, 20, 6, 1, Vector2i(2, 1))
+			_paint_rect(solid_tile_layer, 53, 1, 1, 16, Vector2i(2, 0)) # Vách trên Door 2
+			_paint_rect(wall_deco_layer, 54, 19, 25, 1, Vector2i(1, 1))
+			_paint_rect(solid_tile_layer, 60, 16, 12, 1, Vector2i(3, 0)) # Bệ tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 63, 20, 8, 1, Vector2i(2, 1))
 		1:
-			# STAGE 02 (1280px — 3 phòng nối tiếp bằng 2 cửa gỗ phá được): Ga tàu ngầm / Kho công nghiệp
-			# Phòng 1 (x = 1..24): Sảnh vào ga ngầm
+			# STAGE 02 (1600px — 4 phòng): 02 // SUBWAY DEPOT
 			_paint_rect(wall_deco_layer, 1, 10, 24, 10, Vector2i(5, 1))
 			_paint_rect(solid_tile_layer, 1, 9, 24, 1, Vector2i(4, 1))
-			# Vách ngăn Phòng 1 -> Phòng 2 (tường kín phía trên cửa gỗ tại x = 25, y = 1..16 -> chắn LOS!)
 			_paint_rect(solid_tile_layer, 25, 1, 1, 16, Vector2i(2, 0))
-
-			# Phòng 2 (x = 26..51): Hành lang đấu súng + sàn 1 chiều + trụ Wall-Jump
 			_paint_rect(wall_deco_layer, 26, 12, 26, 8, Vector2i(5, 1))
-			_paint_rect(solid_tile_layer, 30, 14, 14, 1, Vector2i(3, 0)) # Bệ thép 1 chiều giữa phòng
-			_paint_rect(solid_tile_layer, 46, 7, 1, 8, Vector2i(2, 0))  # Trụ tường bật Wall-Jump
-			_paint_rect(solid_tile_layer, 35, 20, 6, 1, Vector2i(2, 1)) # Sàn phản chiếu Magenta
-			# Vách ngăn Phòng 2 -> Phòng 3 (tường kín phía trên cửa gỗ tại x = 52, y = 1..16)
+			_paint_rect(solid_tile_layer, 30, 16, 14, 1, Vector2i(3, 0)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 35, 20, 6, 1, Vector2i(2, 1))
 			_paint_rect(solid_tile_layer, 52, 1, 1, 16, Vector2i(2, 0))
-
-			# Phòng 3 (x = 53..78): Kho cuối có cầu thép vàng + Shield Guard + ExitZone
-			_paint_rect(wall_deco_layer, 53, 11, 26, 9, Vector2i(5, 1))
-			_paint_rect(solid_tile_layer, 58, 12, 15, 1, Vector2i(3, 1)) # Cầu thép vàng 1 chiều
-			_paint_rect(solid_tile_layer, 64, 20, 8, 1, Vector2i(2, 1))
+			_paint_rect(wall_deco_layer, 53, 11, 24, 9, Vector2i(5, 1))
+			_paint_rect(solid_tile_layer, 56, 16, 9, 1, Vector2i(3, 0))  # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 64, 12, 10, 1, Vector2i(3, 1)) # Tầng 2 (+64px từ tầng 1!)
+			_paint_rect(solid_tile_layer, 77, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 78, 12, 21, 8, Vector2i(5, 1))
+			_paint_rect(solid_tile_layer, 82, 16, 11, 1, Vector2i(3, 1)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 85, 20, 8, 1, Vector2i(2, 1))
 		2:
-			# STAGE 03 (1280px — 3 khu vực trên Tầng thượng tháp trung tâm)
-			# Khu 1 (x = 1..23): Trạm gác mái có cửa sổ tím & mái che
-			_paint_rect(wall_deco_layer, 1, 11, 23, 6, Vector2i(4, 0))
-			_paint_rect(wall_deco_layer, 1, 17, 23, 3, Vector2i(5, 0))
-			_paint_rect(wall_deco_layer, 4, 13, 4, 3, Vector2i(0, 1))
-			_paint_rect(solid_tile_layer, 1, 10, 23, 1, Vector2i(4, 1))
-			# Vách ngăn Khu 1 -> Khu 2 (tại x = 24, y = 1..16)
-			_paint_rect(solid_tile_layer, 24, 1, 1, 16, Vector2i(2, 0))
-
-			# Khu 2 (x = 25..52): Cầu vượt bão mưa + bệ 2 tầng + trụ Wall-Jump
-			_paint_rect(wall_deco_layer, 25, 19, 28, 1, Vector2i(1, 1)) # Lan can sân thượng
-			_paint_rect(solid_tile_layer, 28, 15, 11, 1, Vector2i(3, 0))
-			_paint_rect(solid_tile_layer, 41, 8, 1, 7, Vector2i(2, 0))  # Trụ Wall-Jump
-			_paint_rect(solid_tile_layer, 42, 12, 10, 1, Vector2i(3, 0))
-			_paint_rect(solid_tile_layer, 33, 20, 8, 1, Vector2i(2, 1))
-			# Vách ngăn Khu 2 -> Khu 3 (tại x = 53, y = 1..16)
-			_paint_rect(solid_tile_layer, 53, 1, 1, 16, Vector2i(2, 0))
-
-			# Khu 3 (x = 54..78): Sân đáp trực thăng (Helipad) + giao tranh tổng lực
-			_paint_rect(wall_deco_layer, 54, 19, 25, 1, Vector2i(1, 1))
-			_paint_rect(solid_tile_layer, 59, 12, 15, 1, Vector2i(3, 1)) # Helipad vàng
-			_paint_rect(solid_tile_layer, 60, 20, 12, 1, Vector2i(2, 1))
+			# STAGE 03 (1600px — 4 phòng): 03 // NEON HOTEL
+			_paint_rect(wall_deco_layer, 1, 11, 24, 6, Vector2i(4, 0))
+			_paint_rect(wall_deco_layer, 1, 17, 24, 3, Vector2i(5, 0))
+			_paint_rect(wall_deco_layer, 5, 13, 4, 3, Vector2i(0, 1))
+			_paint_rect(solid_tile_layer, 1, 10, 24, 1, Vector2i(4, 1))
+			_paint_rect(solid_tile_layer, 25, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 26, 12, 26, 8, Vector2i(4, 0))
+			_paint_rect(solid_tile_layer, 31, 16, 15, 1, Vector2i(3, 0)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 36, 20, 8, 1, Vector2i(2, 1))
+			_paint_rect(solid_tile_layer, 52, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 53, 11, 24, 9, Vector2i(4, 0))
+			_paint_rect(solid_tile_layer, 58, 16, 12, 1, Vector2i(3, 0)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 77, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 78, 19, 21, 1, Vector2i(1, 1))
+			_paint_rect(solid_tile_layer, 83, 16, 11, 1, Vector2i(3, 1)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 84, 20, 8, 1, Vector2i(2, 1))
+		3:
+			# STAGE 04 (1920px — 4 khu công nghiệp + LaserTrap + Barrel): 04 // FACTORY SKYLINE
+			_paint_rect(wall_deco_layer, 1, 11, 26, 9, Vector2i(5, 1))
+			_paint_rect(solid_tile_layer, 1, 10, 26, 1, Vector2i(4, 1))
+			_paint_rect(solid_tile_layer, 27, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 28, 12, 29, 8, Vector2i(5, 1))
+			_paint_rect(solid_tile_layer, 34, 16, 12, 1, Vector2i(3, 0)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 46, 12, 9, 1, Vector2i(3, 1))  # Tầng 2 (+64px)
+			_paint_rect(solid_tile_layer, 38, 20, 8, 1, Vector2i(2, 1))
+			_paint_rect(solid_tile_layer, 57, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 58, 11, 31, 9, Vector2i(5, 1))
+			_paint_rect(solid_tile_layer, 64, 16, 18, 1, Vector2i(3, 0)) # Cầu thép dài tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 89, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 90, 19, 29, 1, Vector2i(1, 1))
+			_paint_rect(solid_tile_layer, 96, 16, 14, 1, Vector2i(3, 1)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 102, 20, 10, 1, Vector2i(2, 1))
+		4:
+			# STAGE 05 (1920px — Tầng thượng tháp trung tâm + Mini-Boss Elite): 05 // TOWER PENTHOUSE
+			_paint_rect(wall_deco_layer, 1, 11, 26, 6, Vector2i(4, 0))
+			_paint_rect(wall_deco_layer, 1, 17, 26, 3, Vector2i(5, 0))
+			_paint_rect(solid_tile_layer, 1, 10, 26, 1, Vector2i(4, 1))
+			_paint_rect(solid_tile_layer, 27, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 28, 12, 29, 8, Vector2i(4, 0))
+			_paint_rect(solid_tile_layer, 34, 16, 16, 1, Vector2i(3, 0)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 57, 1, 1, 16, Vector2i(2, 0))
+			_paint_rect(wall_deco_layer, 58, 11, 31, 9, Vector2i(4, 0))
+			_paint_rect(solid_tile_layer, 64, 16, 12, 1, Vector2i(3, 0)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 76, 12, 10, 1, Vector2i(3, 1)) # Tầng 2 (+64px)
+			_paint_rect(solid_tile_layer, 89, 1, 1, 16, Vector2i(2, 0))
+			# Sân đáp trực thăng Penthouse (Helipad Duel Arena)
+			_paint_rect(wall_deco_layer, 90, 19, 29, 1, Vector2i(1, 1))
+			_paint_rect(solid_tile_layer, 95, 16, 12, 1, Vector2i(3, 1)) # Tầng 1 (64px)
+			_paint_rect(solid_tile_layer, 96, 20, 16, 1, Vector2i(2, 1))
 
 
 func _paint_rect(layer: TileMapLayer, x0: int, y0: int, w: int, h: int, atlas_coords: Vector2i) -> void:

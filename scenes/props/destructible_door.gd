@@ -29,6 +29,7 @@ func kick_open(direction: Vector2) -> void:
 	splinters.emitting = true
 
 	AudioManager.play_sfx(&"door_break")
+	EventBus.noise_emitted.emit(global_position, 220.0)
 	Juice.spawn_debris_burst(global_position + Vector2(0, -24), push_dir, Color("#7c523b"), 10)
 	Juice.hitstop(0.045)
 	Juice.screen_shake(5.0, 0.14, push_dir)

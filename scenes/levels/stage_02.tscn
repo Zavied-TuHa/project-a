@@ -1,14 +1,10 @@
-[gd_scene load_steps=18 format=3]
+[gd_scene load_steps=21 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/stage_base.gd" id="1_sb"]
 [ext_resource type="TileSet" path="res://resources/tilesets/neon_noir_tileset.tres" id="2_ts"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parallax/ind_bg.png" id="3_sky"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parallax/ind_far.png" id="4_city"]
 [ext_resource type="Texture2D" path="res://assets/sprites/parallax/ind_mid.png" id="5_mist"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_1.png" id="16_cb1"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_2.png" id="17_cb2"]
-[ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="18_ba"]
-[ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="19_ab"]
 [ext_resource type="PackedScene" path="res://scenes/props/fluorescent_light.tscn" id="6_fl"]
 [ext_resource type="PackedScene" path="res://scenes/props/neon_sign.tscn" id="7_ns"]
 [ext_resource type="PackedScene" path="res://scenes/props/rain_puddle.tscn" id="8_pud"]
@@ -19,6 +15,10 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/enemy_gangster.tscn" id="13_eg"]
 [ext_resource type="PackedScene" path="res://scenes/characters/enemy_gunner.tscn" id="14_egun"]
 [ext_resource type="PackedScene" path="res://scenes/characters/enemy_shield.tscn" id="15_esh"]
+[ext_resource type="PackedScene" path="res://scenes/props/explosive_barrel.tscn" id="16_bar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_1.png" id="17_cb1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_2.png" id="18_cb2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="19_ba"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -30,8 +30,8 @@ glow_bloom = 0.12
 script = ExtResource("1_sb")
 stage_index = 1
 stage_title = "02 // SUBWAY DEPOT"
-stage_width = 1280.0
-rain_amount = 110
+stage_width = 1600.0
+rain_amount = 115
 floor_y = 320.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -80,98 +80,100 @@ tile_set = ExtResource("2_ts")
 [node name="ControlBox1" type="Sprite2D" parent="Props"]
 z_index = 2
 position = Vector2(118, 304)
-texture = ExtResource("16_cb1")
+texture = ExtResource("17_cb1")
 
 [node name="ControlBox2" type="Sprite2D" parent="Props"]
 z_index = 2
-position = Vector2(672, 304)
-texture = ExtResource("17_cb2")
+position = Vector2(910, 304)
+texture = ExtResource("18_cb2")
 
 [node name="BannerArrow" type="Sprite2D" parent="Props"]
 z_index = 2
-position = Vector2(920, 224)
-texture = ExtResource("18_ba")
+position = Vector2(1480, 232)
+texture = ExtResource("19_ba")
 
-[node name="AnimatedBanner1" parent="Props" instance=ExtResource("19_ab")]
-position = Vector2(510, 174)
-
-[node name="FluorescentRoom1" parent="Props" instance=ExtResource("6_fl")]
+[node name="Fluorescent1" parent="Props" instance=ExtResource("6_fl")]
 position = Vector2(190, 168)
 light_color = Color(1, 0.745098, 0.0431373, 1)
 
-[node name="FluorescentRoom2" parent="Props" instance=ExtResource("6_fl")]
-position = Vector2(580, 160)
+[node name="Fluorescent2" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(600, 160)
 
-[node name="NeonRoom2" parent="Props" instance=ExtResource("7_ns")]
-position = Vector2(780, 210)
+[node name="Neon3" parent="Props" instance=ExtResource("7_ns")]
+position = Vector2(1060, 200)
 is_magenta = true
 
-[node name="FluorescentRoom3" parent="Props" instance=ExtResource("6_fl")]
-position = Vector2(1040, 148)
+[node name="Fluorescent4" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(1420, 168)
 light_color = Color(0, 0.941176, 1, 1)
 
-[node name="NeonRoom3" parent="Props" instance=ExtResource("7_ns")]
-position = Vector2(1210, 224)
-is_magenta = false
-
 [node name="Puddle1" parent="Props" instance=ExtResource("8_pud")]
-offset_left = 260.0
-offset_top = 317.0
-offset_right = 355.0
-offset_bottom = 323.0
-
-[node name="Puddle2" parent="Props" instance=ExtResource("8_pud")]
-offset_left = 550.0
+offset_left = 540.0
 offset_top = 317.0
 offset_right = 650.0
 offset_bottom = 323.0
 
-[node name="Puddle3" parent="Props" instance=ExtResource("8_pud")]
-offset_left = 1010.0
+[node name="Puddle2" parent="Props" instance=ExtResource("8_pud")]
+offset_left = 1350.0
 offset_top = 317.0
-offset_right = 1120.0
+offset_right = 1470.0
 offset_bottom = 323.0
 
-[node name="DoorRoom1to2" parent="Props" instance=ExtResource("9_door")]
+[node name="Door1" parent="Props" instance=ExtResource("9_door")]
 position = Vector2(408, 320)
 
-[node name="DoorRoom2to3" parent="Props" instance=ExtResource("9_door")]
+[node name="Door2" parent="Props" instance=ExtResource("9_door")]
 position = Vector2(840, 320)
+
+[node name="Door3" parent="Props" instance=ExtResource("9_door")]
+position = Vector2(1240, 320)
+
+[node name="Barrel1" parent="Props" instance=ExtResource("16_bar")]
+position = Vector2(675, 320)
+
+[node name="Barrel2" parent="Props" instance=ExtResource("16_bar")]
+position = Vector2(1380, 320)
 
 [node name="Bottle1" parent="Props" instance=ExtResource("10_item")]
 position = Vector2(168, 312)
 item_kind = 0
 
 [node name="Knife1" parent="Props" instance=ExtResource("10_item")]
-position = Vector2(540, 216)
+position = Vector2(560, 248)
 item_kind = 1
 
 [node name="Bottle2" parent="Props" instance=ExtResource("10_item")]
-position = Vector2(886, 312)
+position = Vector2(890, 312)
 item_kind = 0
 
 [node name="Enemies" type="Node2D" parent="."]
 
-[node name="GangsterRoom1" parent="Enemies" instance=ExtResource("13_eg")]
+[node name="Gangster1" parent="Enemies" instance=ExtResource("13_eg")]
 position = Vector2(290, 320)
 
-[node name="GangsterBehindDoor1" parent="Enemies" instance=ExtResource("13_eg")]
-position = Vector2(444, 320)
-
-[node name="GangsterCatwalk" parent="Enemies" instance=ExtResource("13_eg")]
-position = Vector2(615, 224)
+[node name="Gangster2" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(448, 320)
 
 [node name="GunnerRoom2" parent="Enemies" instance=ExtResource("14_egun")]
-position = Vector2(776, 320)
+position = Vector2(730, 320)
 
-[node name="ShieldGuardRoom3" parent="Enemies" instance=ExtResource("15_esh")]
-position = Vector2(972, 320)
+[node name="ShieldRoom3" parent="Enemies" instance=ExtResource("15_esh")]
+position = Vector2(1010, 320)
 
-[node name="GunnerBridgeRoom3" parent="Enemies" instance=ExtResource("14_egun")]
+[node name="GunnerTier1" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(970, 256)
+
+[node name="GangsterTier2" parent="Enemies" instance=ExtResource("13_eg")]
 position = Vector2(1110, 192)
 
+[node name="ShieldRoom4" parent="Enemies" instance=ExtResource("15_esh")]
+position = Vector2(1345, 320)
+
+[node name="GunnerRoom4" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(1470, 320)
+
 [node name="ExitZone" parent="." instance=ExtResource("11_exit")]
-position = Vector2(1232, 320)
+position = Vector2(1552, 320)
 
 [node name="Player" parent="." instance=ExtResource("12_pl")]
 position = Vector2(64, 320)
@@ -180,6 +182,6 @@ position = Vector2(64, 320)
 position = Vector2(320, 180)
 limit_left = 0
 limit_top = 0
-limit_right = 1280
+limit_right = 1600
 limit_bottom = 360
 limit_smoothed = true
