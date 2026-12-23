@@ -60,11 +60,11 @@ var _roll_dir: int = 1
 var _afterimage_timer: float = 0.0
 
 var _slash_cooldown_timer: float = 0.0
-var _slash_active_timer: float = 0.0
 var _slash_lunge_timer: float = 0.0
 var _slash_anim_timer: float = 0.0
 var _slash_dir: Vector2 = Vector2.RIGHT
 var _slash_hit_ids: Dictionary = {}
+var _last_attack_used_mouse: bool = true
 
 var _held_item_kind: int = -1 # -1 = empty, 0 = bottle, 1 = knife
 var _held_item_name: String = ""
@@ -83,6 +83,11 @@ func _ready() -> void:
 	slash_hitbox.area_entered.connect(_on_slash_area_entered)
 	_set_anim(&"idle")
 	_init_scarf()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("attack"):
+		_last_attack_used_mouse = event is InputEventMouseButton
 
 
 func _physics_process(delta: float) -> void:
@@ -160,11 +165,6 @@ func _update_timers(delta: float) -> void:
 	_slash_anim_timer = maxf(0.0, _slash_anim_timer - delta)
 	_slash_lunge_timer = maxf(0.0, _slash_lunge_timer - delta)
 
-	if _slash_active_timer > 0.0:
-		_slash_active_timer = maxf(0.0, _slash_active_timer - delta)
-		if _slash_active_timer <= 0.0:
-			slash_shape.disabled = true
-
 
 func _process_normal_movement(delta: float, input_axis: float) -> void:
 	var on_floor_now: bool = is_on_floor()
@@ -177,6 +177,14 @@ func _process_normal_movement(delta: float, input_axis: float) -> void:
 			velocity.x = move_toward(velocity.x, input_axis * move_speed, accel * delta)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, fric * delta)
+
+	# Drop-through bệ 1 chiều (S + Space)
+	if on_floor_now and Input.is_action_pressed("move_down") and _jump_buffer_timer > 0.0:
+		position.y += 5.0
+		velocity.y = 85.0
+		_jump_buffer_timer = 0.0
+		_coyote_timer = 0.0
+		return
 
 	# Nhảy thường (Coyote + Jump Buffer)
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
@@ -245,17 +253,23 @@ func _process_roll(delta: float) -> void:
 
 
 func _start_slash() -> void:
-	# Chém theo hướng con trỏ chuột (360 độ kiểu Katana ZERO)
-	var origin: Vector2 = global_position + Vector2(0, -14)
-	var to_mouse: Vector2 = get_global_mouse_position() - origin
-	_slash_dir = to_mouse.normalized() if to_mouse.length() > 4.0 else Vector2(float(facing_dir), 0.0)
+	# Chuột trái: chém 360° theo con trỏ chuột; Phím J/X: chém theo hướng phím di chuyển
+	var origin: Vector2 = global_position + Vector2(0, -22)
+	if _last_attack_used_mouse:
+		var to_mouse: Vector2 = get_global_mouse_position() - origin
+		_slash_dir = to_mouse.normalized() if to_mouse.length() > 4.0 else Vector2(float(facing_dir), 0.0)
+	else:
+		var key_dir := Vector2(
+			Input.get_axis("move_left", "move_right"),
+			Input.get_axis("jump", "move_down")
+		)
+		_slash_dir = key_dir.normalized() if key_dir.length() > 0.1 else Vector2(float(facing_dir), 0.0)
 
 	facing_dir = 1 if _slash_dir.x >= 0.0 else -1
 	flip_root.scale.x = float(facing_dir)
 
 	_is_rolling = false
 	_slash_cooldown_timer = slash_cooldown
-	_slash_active_timer = slash_active_time
 	_slash_lunge_timer = slash_lunge_time
 	_slash_anim_timer = 0.18
 	_slash_hit_ids.clear()
@@ -431,6 +445,8 @@ func _update_scarf(delta: float) -> void:
 
 
 func _update_animation(delta: float) -> void:
+	if anim_player != null and anim_player.is_playing():
+		return
 	if _is_rolling:
 		_set_anim(&"dash")
 		sprite.frame = 0

@@ -15,6 +15,8 @@ const BULLET_SCENE: PackedScene = preload("res://scenes/characters/bullet.tscn")
 @onready var flip_root: Node2D = $FlipRoot
 @onready var sprite: Sprite2D = $FlipRoot/Sprite2D
 @onready var muzzle: Marker2D = $FlipRoot/Muzzle
+@onready var laser_ray: RayCast2D = $FlipRoot/LaserRay
+@onready var vision_ray: RayCast2D = $VisionRay
 @onready var laser_line: Line2D = $LaserLine
 @onready var alert_label: Label = $AlertLabel
 
@@ -101,7 +103,7 @@ func _process_idle(delta: float, player: Node2D) -> void:
 	if player == null or GameManager.is_player_dead:
 		return
 	var dist: float = global_position.distance_to(player.global_position)
-	if dist <= detect_range and _cooldown_timer <= 0.0:
+	if dist <= detect_range and _cooldown_timer <= 0.0 and _has_line_of_sight(player):
 		_set_facing(1 if player.global_position.x >= global_position.x else -1)
 		_state = State.AIM
 		_state_timer = aim_duration
@@ -120,10 +122,17 @@ func _process_aim(delta: float, player: Node2D) -> void:
 		_set_facing(1 if target_pos.x >= global_position.x else -1)
 		_locked_dir = (target_pos - muzzle.global_position).normalized()
 
-	# Vẽ tia laser đỏ nhấp nháy cảnh báo chuẩn Katana ZERO
+	# Cắt tia laser đỏ chính xác tại điểm va chạm tường / cửa gỗ
+	var end_point: Vector2 = muzzle.global_position + _locked_dir * 260.0
+	if laser_ray != null:
+		laser_ray.target_position = laser_ray.to_local(end_point)
+		laser_ray.force_raycast_update()
+		if laser_ray.is_colliding():
+			end_point = laser_ray.get_collision_point()
+
 	laser_line.points = PackedVector2Array([
 		muzzle.global_position,
-		muzzle.global_position + _locked_dir * 260.0
+		end_point
 	])
 	laser_line.default_color = Color(1.0, 0.12, 0.25, 0.95 if _state_timer < 0.14 else 0.55)
 	laser_line.width = 1.6 if _state_timer < 0.14 else 1.0
@@ -164,6 +173,14 @@ func _fire_bullet() -> void:
 	bul.call("setup", _locked_dir)
 	AudioManager.play_sfx(&"gunshot")
 	Juice.screen_shake(2.5, 0.08, -_locked_dir)
+
+
+func _has_line_of_sight(player: Node2D) -> bool:
+	if vision_ray == null:
+		return true
+	vision_ray.target_position = vision_ray.to_local(player.global_position + Vector2(0, -18))
+	vision_ray.force_raycast_update()
+	return not vision_ray.is_colliding()
 
 
 func _set_facing(dir: int) -> void:

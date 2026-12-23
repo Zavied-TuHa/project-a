@@ -16,6 +16,8 @@ enum State { PATROL, CHASE, TELEGRAPH, ATTACK, RECOVER, STUNNED }
 @onready var floor_ray: RayCast2D = $FlipRoot/FloorRay
 @onready var attack_hitbox: Area2D = $FlipRoot/AttackHitbox
 @onready var attack_shape: CollisionShape2D = $FlipRoot/AttackHitbox/CollisionShape2D
+@onready var vision_ray: RayCast2D = $VisionRay
+@onready var anim_player: AnimationPlayer = $AnimationPlayer
 @onready var alert_label: Label = $AlertLabel
 
 var _state: State = State.PATROL
@@ -72,6 +74,8 @@ func stun(duration: float, knockback: Vector2) -> void:
 		return
 	_state = State.STUNNED
 	_state_timer = duration
+	if anim_player != null:
+		anim_player.stop()
 	attack_shape.set_deferred("disabled", true)
 	velocity = knockback
 	alert_label.text = "STUN"
@@ -84,6 +88,9 @@ func force_kill(impact_dir: Vector2) -> void:
 	if _dead:
 		return
 	_dead = true
+	if anim_player != null:
+		anim_player.stop()
+	attack_shape.set_deferred("disabled", true)
 	AudioManager.play_sfx(&"hit_kill")
 	Juice.spawn_blood_burst(global_position + Vector2(0, -14), impact_dir, 14)
 	Juice.spawn_hit_spark(global_position + Vector2(0, -14), Color("#ff2a85"))
@@ -138,9 +145,11 @@ func _process_telegraph(delta: float) -> void:
 	if _state_timer <= 0.0:
 		sprite.modulate = Color.WHITE
 		_state = State.ATTACK
-		_state_timer = 0.18
+		_state_timer = 0.20
 		velocity.x = float(_facing) * 185.0
-		attack_shape.disabled = false
+		if anim_player != null and anim_player.has_animation(&"attack"):
+			anim_player.stop()
+			anim_player.play(&"attack")
 		AudioManager.play_sfx(&"slash", 0.12, -8.0)
 
 
@@ -149,7 +158,6 @@ func _process_attack(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 560.0 * delta)
 	sprite.frame = 1 if _state_timer > 0.09 else 0
 	if _state_timer <= 0.0:
-		attack_shape.disabled = true
 		_cooldown_timer = 0.85
 		_state = State.RECOVER
 		_state_timer = 0.24
@@ -181,7 +189,17 @@ func _on_attack_hitbox_body_entered(body: Node) -> void:
 
 func _can_see_player(player: Node2D) -> bool:
 	var dist: float = global_position.distance_to(player.global_position)
-	return dist <= detect_range and absf(player.global_position.y - global_position.y) < 75.0
+	if dist > detect_range or absf(player.global_position.y - global_position.y) >= 75.0:
+		return false
+	return _has_line_of_sight(player)
+
+
+func _has_line_of_sight(player: Node2D) -> bool:
+	if vision_ray == null:
+		return true
+	vision_ray.target_position = vision_ray.to_local(player.global_position + Vector2(0, -18))
+	vision_ray.force_raycast_update()
+	return not vision_ray.is_colliding()
 
 
 func _set_facing(dir: int) -> void:

@@ -17,6 +17,8 @@ enum State { PATROL, CHASE, TELEGRAPH, BASH, RECOVER, STUNNED }
 @onready var floor_ray: RayCast2D = $FlipRoot/FloorRay
 @onready var bash_hitbox: Area2D = $FlipRoot/BashHitbox
 @onready var bash_shape: CollisionShape2D = $FlipRoot/BashHitbox/CollisionShape2D
+@onready var vision_ray: RayCast2D = $VisionRay
+@onready var anim_player: AnimationPlayer = $AnimationPlayer
 @onready var alert_label: Label = $AlertLabel
 
 var _state: State = State.PATROL
@@ -91,6 +93,8 @@ func stun(duration: float, knockback: Vector2) -> void:
 		return
 	_state = State.STUNNED
 	_state_timer = duration
+	if anim_player != null:
+		anim_player.stop()
 	bash_shape.set_deferred("disabled", true)
 	velocity = knockback
 	alert_label.text = "GUARD BREAK!"
@@ -103,6 +107,9 @@ func force_kill(impact_dir: Vector2) -> void:
 	if _dead:
 		return
 	_dead = true
+	if anim_player != null:
+		anim_player.stop()
+	bash_shape.set_deferred("disabled", true)
 	AudioManager.play_sfx(&"hit_kill")
 	Juice.spawn_blood_burst(global_position + Vector2(0, -14), impact_dir, 16)
 	Juice.spawn_hit_spark(global_position + Vector2(0, -14), Color("#00f0ff"))
@@ -118,7 +125,7 @@ func _process_patrol(delta: float, player: Node2D) -> void:
 	_animate(delta, 0, 1, 5.0)
 	if is_on_wall() or (is_on_floor() and not floor_ray.is_colliding()):
 		_set_facing(-_facing)
-	if player != null and global_position.distance_to(player.global_position) <= detect_range and absf(player.global_position.y - global_position.y) < 75.0:
+	if player != null and global_position.distance_to(player.global_position) <= detect_range and absf(player.global_position.y - global_position.y) < 75.0 and _has_line_of_sight(player):
 		_state = State.CHASE
 		alert_label.text = "!"
 		alert_label.add_theme_color_override("font_color", Color("#ff1e42"))
@@ -162,7 +169,9 @@ func _process_telegraph(delta: float) -> void:
 		_state = State.BASH
 		_state_timer = 0.22
 		velocity.x = float(_facing) * 165.0
-		bash_shape.disabled = false
+		if anim_player != null and anim_player.has_animation(&"attack"):
+			anim_player.stop()
+			anim_player.play(&"attack")
 
 
 func _process_bash(delta: float) -> void:
@@ -170,7 +179,6 @@ func _process_bash(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
 	sprite.frame = 1 if _state_timer > 0.11 else 0
 	if _state_timer <= 0.0:
-		bash_shape.disabled = true
 		_cooldown_timer = 1.05
 		_state = State.RECOVER
 		_state_timer = 0.35
@@ -198,6 +206,14 @@ func _process_stunned(delta: float) -> void:
 func _on_bash_hitbox_body_entered(body: Node) -> void:
 	if body.is_in_group(&"player") and body.has_method("kill"):
 		body.call("kill", Vector2(float(_facing), 0.0))
+
+
+func _has_line_of_sight(player: Node2D) -> bool:
+	if vision_ray == null:
+		return true
+	vision_ray.target_position = vision_ray.to_local(player.global_position + Vector2(0, -18))
+	vision_ray.force_raycast_update()
+	return not vision_ray.is_colliding()
 
 
 func _set_facing(dir: int) -> void:

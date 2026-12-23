@@ -1,3 +1,4 @@
+@tool
 class_name StageBase
 extends Node2D
 
@@ -25,9 +26,11 @@ var _cables: Array[Line2D] = []
 
 
 func _ready() -> void:
-	GameManager.current_stage_index = stage_index
 	_build_modular_tilemap()
+	if Engine.is_editor_hint():
+		return
 
+	GameManager.current_stage_index = stage_index
 	add_child(HUD_SCENE.instantiate())
 	add_child(VHS_OVERLAY_SCENE.instantiate())
 	EventBus.enemy_killed.connect(_on_enemy_killed)
@@ -42,12 +45,19 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if Engine.is_editor_hint():
+		return
 	_time += delta
 	_update_camera_lookahead(delta)
 	_update_swaying_cables()
 
 
 func _build_modular_tilemap() -> void:
+	if solid_tile_layer == null or wall_deco_layer == null:
+		return
+	# Chỉ tự dựng mặc định khi TileMapLayer đang trống để không ghi đè chỉnh sửa thủ công trong Editor
+	if not solid_tile_layer.get_used_cells().is_empty():
+		return
 	# Viền kín phòng đấu (40x23 tiles @ 16x16 = 640x368)
 	_paint_rect(solid_tile_layer, 0, 20, 40, 1, Vector2i(0, 0)) # Sàn ướt Cyan
 	_paint_rect(solid_tile_layer, 0, 21, 40, 2, Vector2i(1, 0)) # Nền bê tông sâu
