@@ -103,7 +103,7 @@ func advance_stage(next_scene_path: String = "") -> void:
 		get_tree().change_scene_to_file(next_scene_path)
 
 
-func reset_run_and_reload(first_stage_path: String = "res://scenes/levels/test_stage.tscn") -> void:
+func reset_run_and_reload(first_stage_path: String = "res://scenes/levels/stage_01.tscn") -> void:
 	start_new_run()
 	get_tree().change_scene_to_file(first_stage_path)
 

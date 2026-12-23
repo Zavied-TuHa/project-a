@@ -71,7 +71,7 @@ func _build_wheel_slice_labels() -> void:
 		lbl.add_theme_font_size_override("font_size", 7)
 		lbl.add_theme_color_override("font_color", Color("#f4f4f4"))
 		lbl.add_theme_color_override("font_outline_color", Color("#181425"))
-		lbl.add_theme_constants_override("outline_size", 2)
+		lbl.add_theme_constant_override("outline_size", 2)
 		holder.add_child(lbl)
 
 
