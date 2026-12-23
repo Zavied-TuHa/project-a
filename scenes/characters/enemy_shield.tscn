@@ -1,0 +1,53 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/characters/enemy_shield.gd" id="1_es"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/shield_guard_sheet.png" id="2_tex"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bash"]
+size = Vector2(20, 20)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
+size = Vector2(14, 22)
+
+[node name="EnemyShield" type="CharacterBody2D"]
+z_index = 9
+collision_layer = 4
+collision_mask = 1
+script = ExtResource("1_es")
+
+[node name="FlipRoot" type="Node2D" parent="."]
+
+[node name="Sprite2D" type="Sprite2D" parent="FlipRoot"]
+position = Vector2(0, -16)
+texture = ExtResource("2_tex")
+hframes = 9
+
+[node name="FloorRay" type="RayCast2D" parent="FlipRoot"]
+position = Vector2(10, -2)
+target_position = Vector2(0, 12)
+collision_mask = 1
+
+[node name="BashHitbox" type="Area2D" parent="FlipRoot"]
+position = Vector2(14, -12)
+collision_layer = 0
+collision_mask = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="FlipRoot/BashHitbox"]
+shape = SubResource("RectangleShape2D_bash")
+disabled = true
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, -11)
+shape = SubResource("RectangleShape2D_body")
+
+[node name="AlertLabel" type="Label" parent="."]
+offset_left = -28.0
+offset_top = -39.0
+offset_right = 28.0
+offset_bottom = -27.0
+theme_override_colors/font_color = Color(1, 0.117647, 0.258824, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
+theme_override_constants/outline_size = 2
+theme_override_font_sizes/font_size = 8
+text = "!"
+horizontal_alignment = 1

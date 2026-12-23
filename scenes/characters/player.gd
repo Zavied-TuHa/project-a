@@ -1,147 +1,149 @@
 class_name Player
 extends CharacterBody2D
 
-## Nhân vật chính: Celeste platforming + Dead Cells Dash/Combat + Skill tốn MP + Pixel Art Sprite2D.
+## Zero (Katana ZERO): Wall-Slide/Jump, Roll i-frame, Mouse-Aimed Slash + Lunge, Bullet Deflect,
+## Chronos Slow-Motion, Door Kick, Pickup/Throw, 1-Hit-Kill & Dynamic Line2D Scarf.
 
-const PLAYER_WAVE_SCENE: PackedScene = preload("res://scenes/characters/player_wave.tscn")
 const TEX_IDLE: Texture2D = preload("res://assets/sprites/player/player_idle.png")
 const TEX_RUN: Texture2D = preload("res://assets/sprites/player/player_run.png")
 const TEX_JUMP_FALL: Texture2D = preload("res://assets/sprites/player/player_jump_fall.png")
 const TEX_ATTACK: Texture2D = preload("res://assets/sprites/player/player_attack.png")
 const TEX_DASH: Texture2D = preload("res://assets/sprites/player/player_dash.png")
+const THROWABLE_SCENE: PackedScene = preload("res://scenes/interactables/throwable_item.tscn")
 
-@export_group("Horizontal Movement")
-@export var fallback_move_speed: float = 175.0
-@export var ground_acceleration: float = 1650.0
-@export var ground_friction: float = 1850.0
-@export var air_acceleration: float = 1150.0
-@export var air_friction: float = 420.0
-
-@export_group("Jump (Celeste Feel)")
-@export var jump_velocity: float = -360.0
-@export var gravity_rise: float = 880.0
-@export var gravity_fall: float = 1280.0
-@export var max_fall_speed: float = 420.0
-@export_range(0.1, 1.0, 0.05) var jump_cut_multiplier: float = 0.45
+@export_group("Movement & Wall-Jump")
+@export var move_speed: float = 195.0
+@export var ground_accel: float = 2100.0
+@export var ground_friction: float = 2200.0
+@export var air_accel: float = 1350.0
+@export var air_friction: float = 380.0
+@export var jump_velocity: float = -355.0
+@export var gravity_rise: float = 920.0
+@export var gravity_fall: float = 1320.0
+@export var max_fall_speed: float = 430.0
+@export var wall_slide_speed: float = 68.0
+@export var wall_jump_velocity: Vector2 = Vector2(235.0, -340.0)
 @export var coyote_time: float = 0.11
 @export var jump_buffer_time: float = 0.11
 
-@export_group("Dash (Dead Cells Feel)")
-@export var dash_speed: float = 420.0
-@export var dash_duration: float = 0.14
-@export var dash_cooldown: float = 0.65
-@export var dash_iframe_grace: float = 0.06
-@export var afterimage_interval: float = 0.04
-
-@export_group("Combat")
-@export var base_attack_cooldown: float = 0.30
-@export var attack_active_duration: float = 0.12
-@export var attack_anim_duration: float = 0.22
-@export var mp_regen_on_hit: float = 4.0
-@export var skill_mp_cost: float = 15.0
-@export var skill_cooldown: float = 0.45
-@export var hurt_iframe_duration: float = 0.65
+@export_group("Roll & Katana Combat")
+@export var roll_speed: float = 315.0
+@export var roll_duration: float = 0.22
+@export var roll_cooldown: float = 0.36
+@export var slash_cooldown: float = 0.24
+@export var slash_active_time: float = 0.11
+@export var slash_lunge_speed: float = 225.0
+@export var slash_lunge_time: float = 0.085
 
 @onready var visual_pivot: Node2D = $VisualPivot
 @onready var flip_root: Node2D = $VisualPivot/FlipRoot
 @onready var sprite: Sprite2D = $VisualPivot/FlipRoot/Sprite2D
-@onready var attack_hitbox: Area2D = $VisualPivot/FlipRoot/AttackHitbox
-@onready var attack_shape: CollisionShape2D = $VisualPivot/FlipRoot/AttackHitbox/CollisionShape2D
+@onready var slash_pivot: Node2D = $SlashPivot
+@onready var slash_hitbox: Area2D = $SlashPivot/SlashHitbox
+@onready var slash_shape: CollisionShape2D = $SlashPivot/SlashHitbox/CollisionShape2D
+@onready var scarf_line: Line2D = $ScarfLine
 
 var facing_dir: int = 1
+var is_dead: bool = false
+
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
+var _wall_jump_lock: float = 0.0
 var _was_on_floor: bool = false
+var _dust_timer: float = 0.0
 
-var _is_dashing: bool = false
-var _dash_timer: float = 0.0
-var _dash_cooldown_timer: float = 0.0
-var _iframe_timer: float = 0.0
+var _is_rolling: bool = false
+var _roll_timer: float = 0.0
+var _roll_cooldown_timer: float = 0.0
+var _roll_dir: int = 1
 var _afterimage_timer: float = 0.0
-var _dash_dir: int = 1
 
-var _attack_cooldown_timer: float = 0.0
-var _attack_anim_timer: float = 0.0
-var _attack_active_timer: float = 0.0
-var _skill_cooldown_timer: float = 0.0
-var _attack_hit_ids: Dictionary = {}
+var _slash_cooldown_timer: float = 0.0
+var _slash_active_timer: float = 0.0
+var _slash_lunge_timer: float = 0.0
+var _slash_anim_timer: float = 0.0
+var _slash_dir: Vector2 = Vector2.RIGHT
+var _slash_hit_ids: Dictionary = {}
+
+var _held_item_kind: int = -1 # -1 = empty, 0 = bottle, 1 = knife
+var _held_item_name: String = ""
+var _held_item_icon: Texture2D = null
 
 var _anim_name: StringName = &""
 var _anim_timer: float = 0.0
 var _squash_tween: Tween = null
+var _scarf_points: Array[Vector2] = []
 
 
 func _ready() -> void:
 	add_to_group(&"player")
-	attack_shape.disabled = true
-	attack_hitbox.body_entered.connect(_on_attack_hitbox_body_entered)
+	slash_shape.disabled = true
+	slash_hitbox.body_entered.connect(_on_slash_body_entered)
+	slash_hitbox.area_entered.connect(_on_slash_area_entered)
 	_set_anim(&"idle")
+	_init_scarf()
 
 
 func _physics_process(delta: float) -> void:
+	if is_dead or GameManager.is_rewinding:
+		return
+
+	_handle_chronos_input()
 	_update_timers(delta)
 
 	var input_axis: float = Input.get_axis("move_left", "move_right")
-	if input_axis != 0.0 and not _is_dashing:
+	if input_axis != 0.0 and not _is_rolling and _wall_jump_lock <= 0.0:
 		facing_dir = 1 if input_axis > 0.0 else -1
 		flip_root.scale.x = float(facing_dir)
 
 	if Input.is_action_just_pressed("jump"):
 		_jump_buffer_timer = jump_buffer_time
 
-	if Input.is_action_just_pressed("dash") and _can_dash():
-		_start_dash(input_axis)
+	if Input.is_action_just_pressed("roll") and not _is_rolling and _roll_cooldown_timer <= 0.0:
+		_start_roll(input_axis)
 
-	if Input.is_action_just_pressed("attack") and _can_attack():
-		_start_attack()
+	if Input.is_action_just_pressed("attack") and _slash_cooldown_timer <= 0.0:
+		_start_slash()
 
-	if Input.is_action_just_pressed("skill") and _can_skill():
-		_cast_skill()
+	if Input.is_action_just_pressed("interact"):
+		_handle_interact_or_throw()
 
-	if _is_dashing:
-		_process_dash(delta)
+	if _is_rolling:
+		_process_roll(delta)
+	elif _slash_lunge_timer > 0.0:
+		_process_slash_lunge(delta)
 	else:
 		_process_normal_movement(delta, input_axis)
 
 	move_and_slide()
+	_check_roll_door_kick()
 	_handle_landing_feedback()
 	_update_animation(delta)
+	_update_scarf(delta)
 
 
 func is_invulnerable() -> bool:
-	return _iframe_timer > 0.0
+	return _is_rolling or is_dead
 
 
-func get_dash_cooldown_remaining() -> float:
-	return maxf(0.0, _dash_cooldown_timer)
-
-
-func get_state_name() -> String:
-	if _is_dashing:
-		return "DASH (i-frame)"
-	if _attack_anim_timer > 0.0:
-		return "ATTACK"
-	if not is_on_floor():
-		return "JUMP" if velocity.y < 0.0 else "FALL"
-	if absf(velocity.x) > 5.0:
-		return "RUN"
-	return "IDLE"
-
-
-func take_damage(amount: float, knockback_dir: float = 0.0) -> void:
-	if is_invulnerable() or not GameManager.is_run_active:
+func kill(impact_dir: Vector2 = Vector2.RIGHT) -> void:
+	if is_invulnerable():
 		return
+	is_dead = true
+	slash_shape.set_deferred("disabled", true)
+	AudioManager.play_sfx(&"hit_kill", 0.05, -2.0, true)
+	Juice.spawn_blood_burst(global_position + Vector2(0, -14), impact_dir, 18)
+	Juice.screen_shake(7.0, 0.20, impact_dir)
+	Juice.pulse_aberration(0.016, 0.24)
+	Juice.hitstop(0.06)
+	sprite.visible = false
+	scarf_line.visible = false
+	GameManager.on_player_killed(global_position)
 
-	_iframe_timer = hurt_iframe_duration
-	GameManager.apply_damage_to_player(amount)
-	Juice.flash_white(sprite, 0.12)
-	Juice.screen_shake(5.0, 0.16)
-	Juice.hitstop(0.04)
-	Juice.spawn_floating_text(global_position + Vector2(0, -26), "-%d" % int(roundf(amount)), Color("#e43b44"))
 
-	var push_dir: float = knockback_dir if knockback_dir != 0.0 else float(-facing_dir)
-	velocity.x = push_dir * 145.0
-	velocity.y = -150.0
+func _handle_chronos_input() -> void:
+	var want_chronos: bool = Input.is_action_pressed("chronos")
+	GameManager.set_chronos_active(want_chronos)
 
 
 func _update_timers(delta: float) -> void:
@@ -151,209 +153,293 @@ func _update_timers(delta: float) -> void:
 		_coyote_timer = maxf(0.0, _coyote_timer - delta)
 
 	_jump_buffer_timer = maxf(0.0, _jump_buffer_timer - delta)
-	_dash_cooldown_timer = maxf(0.0, _dash_cooldown_timer - delta)
-	_attack_cooldown_timer = maxf(0.0, _attack_cooldown_timer - delta)
-	_skill_cooldown_timer = maxf(0.0, _skill_cooldown_timer - delta)
+	_wall_jump_lock = maxf(0.0, _wall_jump_lock - delta)
+	_roll_cooldown_timer = maxf(0.0, _roll_cooldown_timer - delta)
+	_slash_cooldown_timer = maxf(0.0, _slash_cooldown_timer - delta)
+	_slash_anim_timer = maxf(0.0, _slash_anim_timer - delta)
+	_slash_lunge_timer = maxf(0.0, _slash_lunge_timer - delta)
 
-	if _attack_anim_timer > 0.0:
-		_attack_anim_timer = maxf(0.0, _attack_anim_timer - delta)
-
-	if _attack_active_timer > 0.0:
-		_attack_active_timer = maxf(0.0, _attack_active_timer - delta)
-		if _attack_active_timer <= 0.0:
-			attack_shape.disabled = true
-
-	if _iframe_timer > 0.0:
-		_iframe_timer = maxf(0.0, _iframe_timer - delta)
-		# Nhấp nháy nhẹ khi đang trong khung i-frame sau khi trúng đòn
-		if not _is_dashing:
-			sprite.modulate.a = 0.55 if (int(_iframe_timer * 20.0) % 2 == 0) else 1.0
-		if _iframe_timer <= 0.0:
-			sprite.modulate = Color.WHITE
+	if _slash_active_timer > 0.0:
+		_slash_active_timer = maxf(0.0, _slash_active_timer - delta)
+		if _slash_active_timer <= 0.0:
+			slash_shape.disabled = true
 
 
 func _process_normal_movement(delta: float, input_axis: float) -> void:
-	var target_speed: float = _get_move_speed()
-	var accel: float = ground_acceleration if is_on_floor() else air_acceleration
-	var fric: float = ground_friction if is_on_floor() else air_friction
+	var on_floor_now: bool = is_on_floor()
+	var on_wall_now: bool = is_on_wall_only()
 
-	if input_axis != 0.0:
-		velocity.x = move_toward(velocity.x, input_axis * target_speed, accel * delta)
-	else:
-		velocity.x = move_toward(velocity.x, 0.0, fric * delta)
+	if _wall_jump_lock <= 0.0:
+		var accel: float = ground_accel if on_floor_now else air_accel
+		var fric: float = ground_friction if on_floor_now else air_friction
+		if input_axis != 0.0:
+			velocity.x = move_toward(velocity.x, input_axis * move_speed, accel * delta)
+		else:
+			velocity.x = move_toward(velocity.x, 0.0, fric * delta)
 
+	# Nhảy thường (Coyote + Jump Buffer)
 	if _jump_buffer_timer > 0.0 and _coyote_timer > 0.0:
 		velocity.y = jump_velocity
 		_jump_buffer_timer = 0.0
 		_coyote_timer = 0.0
-		_play_squash_and_stretch(Vector2(0.78, 1.24), 0.14)
+		AudioManager.play_sfx(&"jump")
+		_play_squash(Vector2(0.76, 1.26), 0.14)
+		_spawn_dust(global_position)
+	# Wall-Jump bật chéo ra khỏi tường
+	elif _jump_buffer_timer > 0.0 and on_wall_now:
+		var wall_normal: Vector2 = get_wall_normal()
+		velocity = Vector2(wall_normal.x * wall_jump_velocity.x, wall_jump_velocity.y)
+		facing_dir = 1 if wall_normal.x > 0.0 else -1
+		flip_root.scale.x = float(facing_dir)
+		_wall_jump_lock = 0.12
+		_jump_buffer_timer = 0.0
+		AudioManager.play_sfx(&"jump", 0.08, -3.0)
+		_play_squash(Vector2(0.76, 1.24), 0.14)
+		_spawn_dust(global_position + Vector2(-wall_normal.x * 6.0, -12.0))
 
+	# Variable jump height
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
-		velocity.y *= jump_cut_multiplier
+		velocity.y *= 0.45
 
-	var current_gravity: float = gravity_rise if velocity.y < 0.0 else gravity_fall
-	velocity.y = minf(velocity.y + current_gravity * delta, max_fall_speed)
-
-
-func _can_dash() -> bool:
-	return not _is_dashing and _dash_cooldown_timer <= 0.0
-
-
-func _start_dash(input_axis: float) -> void:
-	_is_dashing = true
-	_dash_timer = dash_duration
-	_dash_cooldown_timer = dash_cooldown
-	_iframe_timer = maxf(_iframe_timer, dash_duration + dash_iframe_grace)
-	_afterimage_timer = 0.0
-
-	if input_axis != 0.0:
-		_dash_dir = 1 if input_axis > 0.0 else -1
+	# Wall-Slide trượt chậm có bụi
+	if on_wall_now and velocity.y > 0.0:
+		velocity.y = minf(velocity.y + gravity_fall * 0.45 * delta, wall_slide_speed)
+		_dust_timer += delta
+		if _dust_timer >= 0.10:
+			_dust_timer = 0.0
+			_spawn_dust(global_position + Vector2(-get_wall_normal().x * 6.0, -14.0))
 	else:
-		_dash_dir = facing_dir
+		var g: float = gravity_rise if velocity.y < 0.0 else gravity_fall
+		velocity.y = minf(velocity.y + g * delta, max_fall_speed)
 
-	facing_dir = _dash_dir
+
+func _start_roll(input_axis: float) -> void:
+	_is_rolling = true
+	_roll_timer = roll_duration
+	_roll_cooldown_timer = roll_cooldown
+	_afterimage_timer = 0.0
+	_roll_dir = (1 if input_axis > 0.0 else -1) if input_axis != 0.0 else facing_dir
+	facing_dir = _roll_dir
 	flip_root.scale.x = float(facing_dir)
-	velocity = Vector2(float(_dash_dir) * dash_speed, 0.0)
-	sprite.modulate = Color(0.65, 0.95, 1.0, 1.0)
-	_play_squash_and_stretch(Vector2(1.26, 0.78), 0.14)
-	_spawn_afterimage()
+	velocity = Vector2(float(_roll_dir) * roll_speed, minf(velocity.y, 0.0))
+	AudioManager.play_sfx(&"roll")
+	_play_squash(Vector2(1.28, 0.72), 0.16)
+	_spawn_dust(global_position)
+	_spawn_afterimage(Color(0.0, 0.94, 1.0, 0.6))
 
 
-func _process_dash(delta: float) -> void:
-	_dash_timer -= delta
+func _process_roll(delta: float) -> void:
+	_roll_timer -= delta
 	_afterimage_timer += delta
-	velocity = Vector2(float(_dash_dir) * dash_speed, 0.0)
+	velocity.x = float(_roll_dir) * roll_speed
+	velocity.y = minf(velocity.y + gravity_fall * 0.65 * delta, max_fall_speed)
 
-	if _afterimage_timer >= afterimage_interval:
+	if _afterimage_timer >= 0.045:
 		_afterimage_timer = 0.0
-		_spawn_afterimage()
+		_spawn_afterimage(Color(0.0, 0.94, 1.0, 0.5))
 
-	if _dash_timer <= 0.0:
-		_is_dashing = false
-		velocity.x = float(_dash_dir) * _get_move_speed() * 0.75
-		sprite.modulate = Color.WHITE
-
-
-func _can_attack() -> bool:
-	return not _is_dashing and _attack_cooldown_timer <= 0.0
+	if _roll_timer <= 0.0:
+		_is_rolling = false
+		velocity.x = float(_roll_dir) * move_speed * 0.75
 
 
-func _start_attack() -> void:
-	var atk_spd: float = 1.0
-	if GameManager.player_stats != null:
-		atk_spd = GameManager.player_stats.get_effective_attack_speed()
+func _start_slash() -> void:
+	# Chém theo hướng con trỏ chuột (360 độ kiểu Katana ZERO)
+	var origin: Vector2 = global_position + Vector2(0, -14)
+	var to_mouse: Vector2 = get_global_mouse_position() - origin
+	_slash_dir = to_mouse.normalized() if to_mouse.length() > 4.0 else Vector2(float(facing_dir), 0.0)
 
-	_attack_cooldown_timer = base_attack_cooldown / atk_spd
-	_attack_anim_timer = attack_anim_duration / atk_spd
-	_attack_active_timer = attack_active_duration
-	_attack_hit_ids.clear()
-	attack_shape.disabled = false
+	facing_dir = 1 if _slash_dir.x >= 0.0 else -1
+	flip_root.scale.x = float(facing_dir)
+
+	_is_rolling = false
+	_slash_cooldown_timer = slash_cooldown
+	_slash_active_timer = slash_active_time
+	_slash_lunge_timer = slash_lunge_time
+	_slash_anim_timer = 0.18
+	_slash_hit_ids.clear()
+
+	slash_pivot.rotation = _slash_dir.angle()
+	slash_shape.disabled = false
+	velocity = _slash_dir * slash_lunge_speed
+
+	AudioManager.play_sfx(&"slash")
+	Juice.spawn_arc_slash(origin + _slash_dir * 16.0, _slash_dir)
+	_spawn_afterimage(Color(1.0, 0.16, 0.52, 0.5))
+	_play_squash(Vector2(1.20, 0.86), 0.10)
 	_set_anim(&"attack")
-	Juice.spawn_slash_vfx(global_position + Vector2(float(facing_dir) * 18.0, -13.0), facing_dir)
-	_play_squash_and_stretch(Vector2(1.16, 0.90), 0.10)
 
 
-func _on_attack_hitbox_body_entered(body: Node) -> void:
-	if not body.is_in_group(&"enemies") or not body.has_method("take_damage"):
-		return
+func _process_slash_lunge(delta: float) -> void:
+	velocity = velocity.move_toward(Vector2.ZERO, 950.0 * delta)
+
+
+func _on_slash_body_entered(body: Node) -> void:
 	var id: int = body.get_instance_id()
-	if _attack_hit_ids.has(id):
+	if _slash_hit_ids.has(id):
 		return
-	_attack_hit_ids[id] = true
+	_slash_hit_ids[id] = true
 
-	var roll: Dictionary = _roll_damage(1.0)
-	body.call("take_damage", roll["damage"], Vector2(float(facing_dir) * 135.0, -75.0), roll["is_crit"])
-	GameManager.restore_mp(mp_regen_on_hit)
-	Juice.hitstop(0.04)
-	Juice.screen_shake(3.0 if roll["is_crit"] else 2.0, 0.10)
-
-
-func _can_skill() -> bool:
-	return not _is_dashing and _skill_cooldown_timer <= 0.0
+	if body.is_in_group(&"doors") and body.has_method("kick_open"):
+		body.call("kick_open", _slash_dir)
+	elif body.is_in_group(&"enemies") and body.has_method("take_katana_hit"):
+		body.call("take_katana_hit", _slash_dir, global_position)
 
 
-func _cast_skill() -> void:
-	if not GameManager.spend_mp(skill_mp_cost):
-		Juice.spawn_floating_text(global_position + Vector2(0, -28), "No MP!", Color("#0099db"))
+func _on_slash_area_entered(area: Area2D) -> void:
+	var id: int = area.get_instance_id()
+	if _slash_hit_ids.has(id):
+		return
+	_slash_hit_ids[id] = true
+
+	# Phản đạn (Bullet Deflect!)
+	if area.is_in_group(&"bullets") and area.has_method("deflect"):
+		area.call("deflect", _slash_dir)
+		AudioManager.play_sfx(&"deflect_keng", 0.04, -1.0)
+		Juice.spawn_hit_spark(area.global_position, Color("#ffbe0b"))
+		Juice.hitstop(0.06)
+		Juice.screen_shake(5.5, 0.14, _slash_dir)
+		Juice.pulse_aberration(0.012, 0.18)
+
+
+func _check_roll_door_kick() -> void:
+	if not _is_rolling:
+		return
+	for i in range(get_slide_collision_count()):
+		var col: KinematicCollision2D = get_slide_collision(i)
+		var collider: Object = col.get_collider()
+		if collider is Node and (collider as Node).is_in_group(&"doors") and collider.has_method("kick_open"):
+			collider.call("kick_open", Vector2(float(_roll_dir), 0.0))
+
+
+func _handle_interact_or_throw() -> void:
+	# Nếu đang cầm đồ -> ném theo hướng chuột
+	if _held_item_kind >= 0:
+		var origin: Vector2 = global_position + Vector2(0, -14)
+		var aim: Vector2 = (get_global_mouse_position() - origin).normalized()
+		if aim.length() < 0.1:
+			aim = Vector2(float(facing_dir), 0.0)
+		var proj: Area2D = THROWABLE_SCENE.instantiate() as Area2D
+		proj.global_position = origin + aim * 10.0
+		get_parent().add_child(proj)
+		proj.call("launch", _held_item_kind, aim)
+		AudioManager.play_sfx(&"slash", 0.12, -6.0)
+		_held_item_kind = -1
+		_held_item_name = ""
+		_held_item_icon = null
+		EventBus.held_item_changed.emit("", null)
 		return
 
-	_skill_cooldown_timer = skill_cooldown
-	_attack_anim_timer = attack_anim_duration
-	_set_anim(&"attack")
-
-	var roll: Dictionary = _roll_damage(1.65)
-	var wave: Area2D = PLAYER_WAVE_SCENE.instantiate() as Area2D
-	wave.global_position = global_position + Vector2(float(facing_dir) * 18.0, -14.0)
-	get_parent().add_child(wave)
-	wave.call("setup", facing_dir, roll["damage"], roll["is_crit"])
-	Juice.screen_shake(2.5, 0.10)
-	_play_squash_and_stretch(Vector2(1.22, 0.85), 0.12)
-
-
-func _roll_damage(multiplier: float) -> Dictionary:
-	var base_str: float = 12.0
-	var crit_rate: float = 0.10
-	if GameManager.player_stats != null:
-		base_str = GameManager.player_stats.str_stat
-		crit_rate = GameManager.player_stats.get_effective_crit_chance()
-
-	var is_crit: bool = randf() < crit_rate
-	var dmg: float = base_str * multiplier * (1.75 if is_crit else 1.0)
-	return {"damage": dmg, "is_crit": is_crit}
+	# Tìm vật ném gần nhất để nhặt
+	var best: Node2D = null
+	var best_dist: float = 38.0
+	for item in get_tree().get_nodes_in_group(&"throwables"):
+		if item is Node2D and item.has_method("can_be_picked_up") and item.call("can_be_picked_up"):
+			var d: float = global_position.distance_to((item as Node2D).global_position)
+			if d < best_dist:
+				best_dist = d
+				best = item as Node2D
+	if best != null:
+		var info: Dictionary = best.call("pickup")
+		_held_item_kind = int(info.get("kind", 0))
+		_held_item_name = str(info.get("name", "ITEM"))
+		_held_item_icon = info.get("icon", null) as Texture2D
+		AudioManager.play_sfx(&"jump", 0.15, -7.0)
+		EventBus.held_item_changed.emit(_held_item_name, _held_item_icon)
 
 
 func _handle_landing_feedback() -> void:
 	var on_floor_now: bool = is_on_floor()
 	if on_floor_now and not _was_on_floor:
-		_play_squash_and_stretch(Vector2(1.24, 0.78), 0.12)
+		AudioManager.play_sfx(&"land", 0.08, -7.0)
+		_play_squash(Vector2(1.24, 0.78), 0.11)
+		_spawn_dust(global_position)
 	_was_on_floor = on_floor_now
 
 
-func _play_squash_and_stretch(target_scale: Vector2, duration: float) -> void:
+func _play_squash(target_scale: Vector2, duration: float) -> void:
 	if _squash_tween != null and _squash_tween.is_valid():
 		_squash_tween.kill()
 	visual_pivot.scale = target_scale
 	_squash_tween = create_tween()
 	_squash_tween.tween_property(visual_pivot, "scale", Vector2.ONE, duration)\
-		.set_trans(Tween.TRANS_BACK)\
-		.set_ease(Tween.EASE_OUT)
+		.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
-func _spawn_afterimage() -> void:
-	var stage_root: Node = get_parent()
-	if stage_root == null:
+func _spawn_afterimage(tint: Color) -> void:
+	var stage: Node = get_parent()
+	if stage == null:
 		return
-
 	var ghost := Sprite2D.new()
 	ghost.texture = sprite.texture
 	ghost.hframes = sprite.hframes
 	ghost.frame = sprite.frame
 	ghost.global_position = sprite.global_position
 	ghost.scale = Vector2(float(facing_dir), 1.0)
-	ghost.modulate = Color(0.0, 0.8, 1.0, 0.55)
+	ghost.modulate = tint
 	ghost.z_index = z_index - 1
-	stage_root.add_child(ghost)
+	stage.add_child(ghost)
+	var tw: Tween = ghost.create_tween()
+	tw.tween_property(ghost, "modulate:a", 0.0, 0.18)
+	tw.tween_callback(ghost.queue_free)
 
-	var tween: Tween = ghost.create_tween()
-	tween.tween_property(ghost, "modulate:a", 0.0, 0.18)
-	tween.tween_callback(ghost.queue_free)
+
+func _spawn_dust(world_pos: Vector2) -> void:
+	var stage: Node = get_parent()
+	if stage == null:
+		return
+	for i in range(3):
+		var d := ColorRect.new()
+		d.size = Vector2(2, 2)
+		d.color = Color(0.82, 0.90, 1.0, 0.65)
+		d.global_position = world_pos + Vector2(randf_range(-5.0, 5.0), randf_range(-3.0, 0.0))
+		d.z_index = z_index - 1
+		stage.add_child(d)
+		var tw: Tween = d.create_tween()
+		tw.set_parallel(true)
+		tw.tween_property(d, "global_position", d.global_position + Vector2(randf_range(-10.0, 10.0), randf_range(-8.0, -2.0)), 0.18)
+		tw.tween_property(d, "modulate:a", 0.0, 0.18)
+		tw.chain().tween_callback(d.queue_free)
+
+
+func _init_scarf() -> void:
+	_scarf_points.clear()
+	for i in range(7):
+		_scarf_points.append(global_position + Vector2(-float(i) * 2.5, -16.0))
+	scarf_line.top_level = true
+	scarf_line.points = PackedVector2Array(_scarf_points)
+
+
+func _update_scarf(delta: float) -> void:
+	if _scarf_points.is_empty():
+		return
+	var anchor: Vector2 = global_position + Vector2(-float(facing_dir) * 2.0, -16.0)
+	_scarf_points[0] = anchor
+	var wind: Vector2 = Vector2(-float(facing_dir) * 18.0 - velocity.x * 0.12, 10.0 - velocity.y * 0.05)
+	for i in range(1, _scarf_points.size()):
+		var target: Vector2 = _scarf_points[i - 1] + wind * 0.09
+		_scarf_points[i] = _scarf_points[i].lerp(target, clampf(delta * 26.0, 0.0, 1.0))
+		var diff: Vector2 = _scarf_points[i] - _scarf_points[i - 1]
+		if diff.length() > 3.2:
+			_scarf_points[i] = _scarf_points[i - 1] + diff.normalized() * 3.2
+	scarf_line.points = PackedVector2Array(_scarf_points)
 
 
 func _update_animation(delta: float) -> void:
-	if _is_dashing:
+	if _is_rolling:
 		_set_anim(&"dash")
 		_anim_timer += delta * 14.0
 		sprite.frame = int(_anim_timer) % 2
-	elif _attack_anim_timer > 0.0:
+	elif _slash_anim_timer > 0.0:
 		_set_anim(&"attack")
-		var progress: float = 1.0 - (_attack_anim_timer / maxf(0.01, attack_anim_duration))
-		sprite.frame = clampi(int(progress * 4.0), 0, 3)
+		var prog: float = 1.0 - (_slash_anim_timer / 0.18)
+		sprite.frame = clampi(int(prog * 4.0), 0, 3)
 	elif not is_on_floor():
 		_set_anim(&"jump_fall")
 		sprite.frame = 0 if velocity.y < 0.0 else 1
 	elif absf(velocity.x) > 12.0:
 		_set_anim(&"run")
-		_anim_timer += delta * 11.0
+		_anim_timer += delta * 12.0
 		sprite.frame = int(_anim_timer) % 6
 	else:
 		_set_anim(&"idle")
@@ -383,9 +469,3 @@ func _set_anim(anim: StringName) -> void:
 			sprite.texture = TEX_DASH
 			sprite.hframes = 2
 	sprite.frame = 0
-
-
-func _get_move_speed() -> float:
-	if GameManager.player_stats != null:
-		return GameManager.player_stats.get_effective_move_speed()
-	return fallback_move_speed

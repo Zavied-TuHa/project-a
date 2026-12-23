@@ -1,0 +1,194 @@
+class_name EnemyGangster
+extends CharacterBody2D
+
+## Lính cận chiến Neo-Noir (1-Hit-Kill): tuần tra, hiện '!' khi thấy Player, telegraph 0.38s rồi lao chém.
+
+enum State { PATROL, CHASE, TELEGRAPH, ATTACK, RECOVER, STUNNED }
+
+@export var move_speed: float = 82.0
+@export var detect_range: float = 210.0
+@export var attack_range: float = 32.0
+@export var telegraph_time: float = 0.38
+@export var gravity: float = 950.0
+
+@onready var flip_root: Node2D = $FlipRoot
+@onready var sprite: Sprite2D = $FlipRoot/Sprite2D
+@onready var floor_ray: RayCast2D = $FlipRoot/FloorRay
+@onready var attack_hitbox: Area2D = $FlipRoot/AttackHitbox
+@onready var attack_shape: CollisionShape2D = $FlipRoot/AttackHitbox/CollisionShape2D
+@onready var alert_label: Label = $AlertLabel
+
+var _state: State = State.PATROL
+var _facing: int = -1
+var _state_timer: float = 0.0
+var _cooldown_timer: float = 0.0
+var _anim_timer: float = 0.0
+var _dead: bool = false
+
+
+func _ready() -> void:
+	add_to_group(&"enemies")
+	attack_shape.disabled = true
+	attack_hitbox.body_entered.connect(_on_attack_hitbox_body_entered)
+	alert_label.visible = false
+	flip_root.scale.x = float(_facing)
+
+
+func _physics_process(delta: float) -> void:
+	if _dead:
+		return
+	_cooldown_timer = maxf(0.0, _cooldown_timer - delta)
+	velocity.y = minf(velocity.y + gravity * delta, 420.0)
+
+	var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+
+	match _state:
+		State.PATROL:
+			_process_patrol(delta, player)
+		State.CHASE:
+			_process_chase(delta, player)
+		State.TELEGRAPH:
+			_process_telegraph(delta)
+		State.ATTACK:
+			_process_attack(delta)
+		State.RECOVER:
+			_process_recover(delta)
+		State.STUNNED:
+			_process_stunned(delta)
+
+	move_and_slide()
+
+
+func take_katana_hit(slash_dir: Vector2, _attacker_pos: Vector2) -> void:
+	force_kill(slash_dir)
+
+
+func hit_by_throwable(dir: Vector2) -> void:
+	force_kill(dir)
+
+
+func stun(duration: float, knockback: Vector2) -> void:
+	if _dead:
+		return
+	_state = State.STUNNED
+	_state_timer = duration
+	attack_shape.set_deferred("disabled", true)
+	velocity = knockback
+	alert_label.text = "STUN"
+	alert_label.add_theme_color_override("font_color", Color("#ffbe0b"))
+	alert_label.visible = true
+	Juice.flash_white(sprite, 0.12)
+
+
+func force_kill(impact_dir: Vector2) -> void:
+	if _dead:
+		return
+	_dead = true
+	AudioManager.play_sfx(&"hit_kill")
+	Juice.spawn_blood_burst(global_position + Vector2(0, -14), impact_dir, 14)
+	Juice.spawn_hit_spark(global_position + Vector2(0, -14), Color("#ff2a85"))
+	Juice.hitstop(0.05)
+	Juice.screen_shake(5.0, 0.14, impact_dir)
+	Juice.pulse_aberration(0.009, 0.14)
+	EventBus.enemy_killed.emit(self, global_position + Vector2(0, -12))
+	queue_free()
+
+
+func _process_patrol(delta: float, player: Node2D) -> void:
+	velocity.x = float(_facing) * move_speed * 0.55
+	_animate(delta, 2, 5, 7.0)
+	if is_on_wall() or (is_on_floor() and not floor_ray.is_colliding()):
+		_set_facing(-_facing)
+	if player != null and _can_see_player(player):
+		_state = State.CHASE
+		alert_label.text = "!"
+		alert_label.add_theme_color_override("font_color", Color("#ff1e42"))
+		alert_label.visible = true
+
+
+func _process_chase(delta: float, player: Node2D) -> void:
+	if player == null or GameManager.is_player_dead:
+		_state = State.PATROL
+		alert_label.visible = false
+		return
+	var dx: float = player.global_position.x - global_position.x
+	var dist: float = global_position.distance_to(player.global_position)
+	if absf(dx) > 4.0:
+		_set_facing(1 if dx > 0.0 else -1)
+	if dist <= attack_range and _cooldown_timer <= 0.0:
+		_state = State.TELEGRAPH
+		_state_timer = telegraph_time
+		velocity.x = 0.0
+		sprite.frame = 6
+		return
+	if is_on_floor() and not floor_ray.is_colliding():
+		velocity.x = 0.0
+		_animate(delta, 0, 1, 4.0)
+	else:
+		velocity.x = float(_facing) * move_speed
+		_animate(delta, 2, 5, 10.0)
+
+
+func _process_telegraph(delta: float) -> void:
+	velocity.x = 0.0
+	_state_timer -= delta
+	sprite.frame = 6
+	var pulse: float = 0.5 + 0.5 * sin(_state_timer * 34.0)
+	sprite.modulate = Color(1.0 + 0.9 * pulse, 0.4 + 0.4 * pulse, 0.4, 1.0)
+	if _state_timer <= 0.0:
+		sprite.modulate = Color.WHITE
+		_state = State.ATTACK
+		_state_timer = 0.18
+		velocity.x = float(_facing) * 185.0
+		attack_shape.disabled = false
+		AudioManager.play_sfx(&"slash", 0.12, -8.0)
+
+
+func _process_attack(delta: float) -> void:
+	_state_timer -= delta
+	velocity.x = move_toward(velocity.x, 0.0, 560.0 * delta)
+	sprite.frame = 7 if _state_timer > 0.09 else 8
+	if _state_timer <= 0.0:
+		attack_shape.disabled = true
+		_cooldown_timer = 0.85
+		_state = State.RECOVER
+		_state_timer = 0.24
+
+
+func _process_recover(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 620.0 * delta)
+	_state_timer -= delta
+	sprite.frame = 0
+	if _state_timer <= 0.0:
+		_state = State.CHASE
+
+
+func _process_stunned(delta: float) -> void:
+	velocity.x = move_toward(velocity.x, 0.0, 480.0 * delta)
+	_state_timer -= delta
+	sprite.frame = 0
+	sprite.modulate = Color(1.0, 0.9, 0.4, 1.0)
+	if _state_timer <= 0.0:
+		sprite.modulate = Color.WHITE
+		alert_label.visible = false
+		_state = State.CHASE
+
+
+func _on_attack_hitbox_body_entered(body: Node) -> void:
+	if body.is_in_group(&"player") and body.has_method("kill"):
+		body.call("kill", Vector2(float(_facing), 0.0))
+
+
+func _can_see_player(player: Node2D) -> bool:
+	var dist: float = global_position.distance_to(player.global_position)
+	return dist <= detect_range and absf(player.global_position.y - global_position.y) < 75.0
+
+
+func _set_facing(dir: int) -> void:
+	_facing = 1 if dir >= 0 else -1
+	flip_root.scale.x = float(_facing)
+
+
+func _animate(delta: float, s: int, e: int, fps: float) -> void:
+	_anim_timer += delta * fps
+	sprite.frame = s + (int(_anim_timer) % ((e - s) + 1))
