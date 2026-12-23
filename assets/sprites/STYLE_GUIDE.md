@@ -1,31 +1,38 @@
-# Project A — Visual Style Guide (Extracted from `raw_imports/`)
+# Project A — Visual Style Guide & External Asset Drop-In Specification
 
-Bảng chuẩn hình ảnh, tỷ lệ nhân vật, ánh sáng và bối cảnh rút trực tiếp từ 3 ảnh gốc (`ref_stage_1.png`, `ref_player_1.png`, `ref_enemies_1.png`) để đồng bộ xuyên suốt `stage_01`, `stage_02`, `stage_03` và mọi vật thể tương tác.
+Tài liệu khóa chuẩn hình ảnh Neo-Noir (*Katana ZERO*) và **đặc tả thay thế Sprite vẽ tay (Aseprite / Itch.io) + nhạc `.ogg`** mà không cần sửa code.
 
 ## 1. Bảng màu chủ đạo (Tokyo Rain Neo-Noir)
 - **Đêm & Bê tông ướt:** `#090814`, `#100d22`, `#1b1633`, `#2b244a`
-- **Ánh sáng Huỳnh quang & Mưa:** Cyan lạnh `#00f0ff` / `#48a2ef` (chiếu hắt xuống mặt sàn ướt)
-- **Biển hiệu Neon (東京):** Magenta gắt `#ff2a85`, Vàng cảnh báo `#ffbe0b`, Đỏ laser `#ff1e42`
-- **Nhân vật chính (Zero):** Áo hakama xanh đêm đậm `#1b1f33` + khăn choàng đỏ thẫm `#b81d33` + vệt chém Cyan/Trắng `#00f0ff` / `#ffffff`
-- **Kẻ địch:**
-  - *Gangster:* Vest xanh tím than `#192040`, sơ mi trắng `#f4f6ff`, cà vạt Magenta `#ff2a85`, gậy gỗ `#9c6644`
-  - *Gunner:* Áo khoác xám tím `#3b384d`, mặt nạ đen, súng đen + tia laser đỏ `#ff1e42`
-  - *Shield Guard:* Giáp đen bóng `#1c1b29`, kính Cyan `#00f0ff`, khiên sọc vàng/đen `#ffbe0b` + biểu tượng tam giác Cyan
+- **Neon:** Cyan `#00f0ff` / `#66deed`, Magenta `#ff2a85`, Vàng `#ffbe0b`, Đỏ `#ff1e42`
+- **Viền (Outline):** `1px` màu `#100d1c` / `#181425` (nền 32-bit RGBA trong suốt tuyệt đối).
 
-## 2. Tỷ lệ & Baseline (Viewport `640×360`, Filter `Nearest`)
-- **Chiều cao nhân vật chuẩn:** `44–46 px` (gấp ~1/8 chiều cao màn hình `360px`, khớp hoàn toàn với cửa gỗ & lan can trên `stage_01_bg.png`).
-- **Player Sprite Sheets (`80×64` / frame, chân đặt tại `y = 63`):**
-  - `player_idle.png` (`160×64`, `hframes = 2`)
-  - `player_run.png` (`160×64`, `hframes = 2`)
-  - `player_jump_fall.png` (`160×64`, `hframes = 2`)
-  - `player_dash.png` (`80×64`, `hframes = 1`)
-  - `player_attack.png` (`240×64`, `hframes = 3`)
-- **Enemy Sprite Sheets (`64×64` / frame, chân đặt tại `y = 63`):**
-  - `gangster_sheet.png` (`128×64`, `hframes = 2`, nhân vật `25×46`)
-  - `gunner_sheet.png` (`128×64`, `hframes = 2`, nhân vật `32×39`)
-  - `shield_guard_sheet.png` (`128×64`, `hframes = 2`, nhân vật `35×44`)
-- **Bối cảnh Stage 01 (`stage_01_bg.png`, `640×360`):**
-  - Mặt sàn chính: `y = 266` | Mái hành lang: `y = 77` | Bậc cục nóng AC: `y = 216`.
+## 2. Bảng đặc tả thay thế Sprite vẽ tay (Drop-In Replacement)
+- **Quy tắc chung:** Mặt hướng sang **PHẢI**, nền trong suốt 32-bit RGBA, **baseline chân chạm hàng `y = 63`**, tâm thân căn giữa ngang (`x = cell_width / 2`).
+- **Import Preset Godot 4.8 (đã khóa mặc định trong `project.godot`):** `Lossless`, `Mipmaps Off`, `Fix Alpha Border On`, `Filter = Nearest`.
 
-## 3. Quy tắc mở rộng cho Stage 02 & Stage 03
-- Giữ cùng nền trời đêm `#0d0a1a`, viền sàn ướt phát sáng Cyan/Magenta/Vàng, `PointLight2D` mềm khớp đèn neon, mưa rơi chéo `CPUParticles2D`, dây điện đung đưa và hậu kỳ `CRT/VHS + Chronos Tint`.
+### Nhân vật chính (`assets/sprites/player/` — Ô chuẩn `80×64 px`)
+| File | Số frame hiện tại | Số frame mục tiêu (vẽ tay) | Kích thước mục tiêu (`W×H`) | Trạng thái |
+| :--- | :---: | :---: | :---: | :--- |
+| `player_idle.png` | `2` | `4` | `320×64` | Đứng thở, tay giữ đốc kiếm |
+| `player_run.png` | `2` | `6–8` | `480×64` / `640×64` | Chạy lao nghiêng người |
+| `player_jump_fall.png` | `2` | `2` | `160×64` | Frame 0: Nhảy lên; Frame 1: Rơi xuống |
+| `player_wall_slide.png` | `1` | `1` | `80×64` | Áp lưng/tay bám tường trượt chậm |
+| `player_dash.png` | `1` | `4` | `320×64` | Lăn cuộn i-frame |
+| `player_attack.png` | `3` | `4` | `320×64` | Kéo đà → Chém lướt → Dư chấn → Thu kiếm |
+| `player_dead.png` | `1` | `1–2` | `80×64` / `160×64` | Ngã gục nằm trên sàn |
+
+### Kẻ địch (`assets/sprites/enemies/` — Ô chuẩn `64×64 px`)
+| File | Số frame hiện tại | Số frame mục tiêu (vẽ tay) | Kích thước mục tiêu (`W×H`) | Ghi chú |
+| :--- | :---: | :---: | :---: | :--- |
+| `gangster_sheet.png` | `2` | `6` | `384×64` | Idle/Walk/Telegraph/Swing |
+| `gunner_sheet.png` | `2` | `4` | `256×64` | Idle/Aim/Recoil (không vẽ tia laser cứng) |
+| `shield_guard_sheet.png` | `2` | `6` | `384×64` | Guard/March/Telegraph/Bash |
+| `gangster_dead.png` / `gunner_dead.png` / `shield_dead.png` | `1` | `1` | `64×64` | Xác nằm ngang trên sàn |
+
+> Sau khi thả PNG vẽ tay mới vào, chạy `powershell -File tools/validate_sprites.ps1` để kiểm tra nhanh kích thước ô, độ trong suốt RGBA và đường chân baseline `y = 63`.
+
+## 3. Thay thế nhạc nền & tiếng mưa `.ogg` (Drop-In)
+`AudioManager` tự động ưu tiên nạp `.ogg` dài (1–2 phút) trước khi fallback về `.wav`:
+- Thả file `assets/audio/bgm_synthwave.ogg` → tự động phát làm nhạc nền Synthwave loop (có tự hạ pitch + Low-Pass Filter khi bật Chronos).
+- Thả file `assets/audio/rain_ambience.ogg` → tự động phát làm tiếng mưa nền loop.

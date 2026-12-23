@@ -26,7 +26,8 @@ glow_bloom = 0.12
 script = ExtResource("1_sb")
 stage_index = 1
 stage_title = "02 // SUBWAY DEPOT"
-rain_amount = 70
+stage_width = 1280.0
+rain_amount = 110
 floor_y = 320.0
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
@@ -72,50 +73,83 @@ tile_set = ExtResource("2_ts")
 
 [node name="Props" type="Node2D" parent="."]
 
-[node name="FluorescentLeft" parent="Props" instance=ExtResource("6_fl")]
-position = Vector2(112, 184)
+[node name="FluorescentRoom1" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(190, 168)
 light_color = Color(1, 0.745098, 0.0431373, 1)
 
-[node name="FluorescentMid" parent="Props" instance=ExtResource("6_fl")]
-position = Vector2(328, 120)
+[node name="FluorescentRoom2" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(580, 160)
 
-[node name="NeonRight" parent="Props" instance=ExtResource("7_ns")]
-position = Vector2(540, 200)
+[node name="NeonRoom2" parent="Props" instance=ExtResource("7_ns")]
+position = Vector2(780, 210)
 is_magenta = true
 
+[node name="FluorescentRoom3" parent="Props" instance=ExtResource("6_fl")]
+position = Vector2(1040, 148)
+light_color = Color(0, 0.941176, 1, 1)
+
+[node name="NeonRoom3" parent="Props" instance=ExtResource("7_ns")]
+position = Vector2(1210, 224)
+is_magenta = false
+
 [node name="Puddle1" parent="Props" instance=ExtResource("8_pud")]
-offset_left = 290.0
+offset_left = 260.0
 offset_top = 317.0
-offset_right = 385.0
+offset_right = 355.0
 offset_bottom = 323.0
 
-[node name="DestructibleDoor" parent="Props" instance=ExtResource("9_door")]
-position = Vector2(312, 320)
+[node name="Puddle2" parent="Props" instance=ExtResource("8_pud")]
+offset_left = 550.0
+offset_top = 317.0
+offset_right = 650.0
+offset_bottom = 323.0
+
+[node name="Puddle3" parent="Props" instance=ExtResource("8_pud")]
+offset_left = 1010.0
+offset_top = 317.0
+offset_right = 1120.0
+offset_bottom = 323.0
+
+[node name="DoorRoom1to2" parent="Props" instance=ExtResource("9_door")]
+position = Vector2(408, 320)
+
+[node name="DoorRoom2to3" parent="Props" instance=ExtResource("9_door")]
+position = Vector2(840, 320)
 
 [node name="Bottle1" parent="Props" instance=ExtResource("10_item")]
-position = Vector2(150, 312)
+position = Vector2(168, 312)
 item_kind = 0
 
 [node name="Knife1" parent="Props" instance=ExtResource("10_item")]
-position = Vector2(90, 232)
+position = Vector2(540, 216)
 item_kind = 1
+
+[node name="Bottle2" parent="Props" instance=ExtResource("10_item")]
+position = Vector2(886, 312)
+item_kind = 0
 
 [node name="Enemies" type="Node2D" parent="."]
 
-[node name="ShieldGuard1" parent="Enemies" instance=ExtResource("15_esh")]
-position = Vector2(368, 320)
+[node name="GangsterRoom1" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(290, 320)
 
-[node name="Gunner1" parent="Enemies" instance=ExtResource("14_egun")]
-position = Vector2(560, 320)
+[node name="GangsterBehindDoor1" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(444, 320)
 
-[node name="Gangster1" parent="Enemies" instance=ExtResource("13_eg")]
-position = Vector2(525, 240)
+[node name="GangsterCatwalk" parent="Enemies" instance=ExtResource("13_eg")]
+position = Vector2(615, 224)
 
-[node name="Gunner2" parent="Enemies" instance=ExtResource("14_egun")]
-position = Vector2(368, 160)
+[node name="GunnerRoom2" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(776, 320)
+
+[node name="ShieldGuardRoom3" parent="Enemies" instance=ExtResource("15_esh")]
+position = Vector2(972, 320)
+
+[node name="GunnerBridgeRoom3" parent="Enemies" instance=ExtResource("14_egun")]
+position = Vector2(1110, 192)
 
 [node name="ExitZone" parent="." instance=ExtResource("11_exit")]
-position = Vector2(320, 160)
+position = Vector2(1232, 320)
 
 [node name="Player" parent="." instance=ExtResource("12_pl")]
 position = Vector2(64, 320)
@@ -124,6 +158,6 @@ position = Vector2(64, 320)
 position = Vector2(320, 180)
 limit_left = 0
 limit_top = 0
-limit_right = 640
+limit_right = 1280
 limit_bottom = 360
 limit_smoothed = true

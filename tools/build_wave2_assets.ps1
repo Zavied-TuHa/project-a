@@ -1,4 +1,4 @@
-﻿# Project A — Wave 2 (P1) Missing Sprites (Wall-Slide, Corpses, Crosshair) & 6 Audio WAVs
+# Project A — Wave 2 (P1) Missing Sprites (Wall-Slide, Corpses, Crosshair) & 6 Audio WAVs
 Add-Type -AssemblyName System.Drawing
 
 $root = "E:\Games\project-a"

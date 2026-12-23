@@ -114,21 +114,36 @@ func _setup_chronos_lowpass() -> void:
 
 
 func _setup_ambience_and_bgm() -> void:
-	if ResourceLoader.exists("res://assets/audio/rain_ambience.wav"):
+	# Không khởi chạy stream loop trên headless dummy driver để tránh cảnh báo thoát sớm trong QA
+	if DisplayServer.get_name() == "headless":
+		return
+
+	var rain_stream: AudioStream = _load_preferred_audio("res://assets/audio/rain_ambience.ogg", "res://assets/audio/rain_ambience.wav")
+	if rain_stream != null:
 		_rain_player = AudioStreamPlayer.new()
-		_rain_player.stream = load("res://assets/audio/rain_ambience.wav")
+		_rain_player.stream = rain_stream
 		_rain_player.volume_db = -17.0
 		_rain_player.finished.connect(_on_rain_finished)
 		add_child(_rain_player)
 		_rain_player.play()
 
-	if ResourceLoader.exists("res://assets/audio/bgm_synthwave.wav"):
+	var bgm_stream: AudioStream = _load_preferred_audio("res://assets/audio/bgm_synthwave.ogg", "res://assets/audio/bgm_synthwave.wav")
+	if bgm_stream != null:
 		_bgm_player = AudioStreamPlayer.new()
-		_bgm_player.stream = load("res://assets/audio/bgm_synthwave.wav")
+		_bgm_player.stream = bgm_stream
 		_bgm_player.volume_db = -14.0
 		_bgm_player.finished.connect(_on_bgm_finished)
 		add_child(_bgm_player)
 		_bgm_player.play()
+
+
+func _load_preferred_audio(ogg_path: String, wav_path: String) -> AudioStream:
+	# Ưu tiên nạp file .ogg dài (1-2 phút) nếu người dùng thả vào assets/audio/, fallback về .wav
+	if ResourceLoader.exists(ogg_path):
+		return load(ogg_path) as AudioStream
+	if ResourceLoader.exists(wav_path):
+		return load(wav_path) as AudioStream
+	return null
 
 
 func _on_rain_finished() -> void:
