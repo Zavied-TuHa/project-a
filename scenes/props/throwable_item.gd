@@ -15,6 +15,7 @@ const TEX_KNIFE: Texture2D = preload("res://assets/sprites/props/throw_knife.png
 var _is_thrown: bool = false
 var _velocity: Vector2 = Vector2.ZERO
 var _bob_time: float = 0.0
+var _trail: Line2D = null
 
 
 func _ready() -> void:
@@ -27,6 +28,10 @@ func _physics_process(delta: float) -> void:
 	if _is_thrown:
 		position += _velocity * delta
 		sprite.rotation += delta * 18.0
+		if _trail != null:
+			_trail.add_point(global_position)
+			if _trail.get_point_count() > 7:
+				_trail.remove_point(0)
 	else:
 		_bob_time += delta
 		sprite.position.y = sin(_bob_time * 4.5) * 1.8
@@ -51,6 +56,12 @@ func launch(kind: int, dir: Vector2) -> void:
 	_apply_visual()
 	_is_thrown = true
 	_velocity = dir.normalized() * throw_speed
+	_trail = Line2D.new()
+	_trail.top_level = true
+	_trail.width = 2.0
+	_trail.default_color = Color("#00f0ff") if item_kind == ItemKind.KNIFE else Color("#38e898")
+	_trail.z_index = z_index - 1
+	add_child(_trail)
 	get_tree().create_timer(1.8).timeout.connect(queue_free)
 
 

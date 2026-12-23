@@ -15,6 +15,10 @@
 [ext_resource type="PackedScene" path="res://scenes/characters/enemy_gangster.tscn" id="13_eg"]
 [ext_resource type="PackedScene" path="res://scenes/characters/enemy_gunner.tscn" id="14_egun"]
 [ext_resource type="PackedScene" path="res://scenes/characters/enemy_shield.tscn" id="15_esh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/antenna.png" id="16_ant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/hotel_sign.png" id="17_hotel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_2.png" id="18_cb2"]
+[ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="19_ab"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -72,6 +76,30 @@ z_index = 0
 tile_set = ExtResource("2_ts")
 
 [node name="Props" type="Node2D" parent="."]
+
+[node name="Antenna1" type="Sprite2D" parent="Props"]
+z_index = 1
+position = Vector2(310, 118)
+texture = ExtResource("16_ant")
+
+[node name="Antenna2" type="Sprite2D" parent="Props"]
+z_index = 1
+position = Vector2(812, 118)
+texture = ExtResource("16_ant")
+
+[node name="ControlBox2" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(204, 304)
+texture = ExtResource("18_cb2")
+
+[node name="HotelSign" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(610, 152)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("17_hotel")
+
+[node name="AnimatedBanner1" parent="Props" instance=ExtResource("19_ab")]
+position = Vector2(945, 165)
 
 [node name="FluorescentCheckpoint" parent="Props" instance=ExtResource("6_fl")]
 position = Vector2(180, 182)

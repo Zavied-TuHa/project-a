@@ -150,6 +150,21 @@ theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 6
 text = "[A/D] Run  [Space] Jump/Wall-Jump  [S+Space] Drop  [Shift] Roll  [LMB/J] Slash/Deflect  [RMB/Q] Chronos  [E] Throw  [R] Rewind"
 
+[node name="GoEdgeIndicator" type="Label" parent="Root"]
+visible = false
+layout_mode = 0
+offset_left = 574.0
+offset_top = 158.0
+offset_right = 634.0
+offset_bottom = 186.0
+theme_override_colors/font_color = Color(1, 0.745098, 0.0431373, 1)
+theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
+theme_override_constants/outline_size = 3
+theme_override_font_sizes/font_size = 13
+text = "GO ->"
+horizontal_alignment = 2
+vertical_alignment = 1
+
 [node name="Crosshair" type="Sprite2D" parent="."]
 z_index = 100
 texture = ExtResource("2_ch")

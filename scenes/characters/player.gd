@@ -69,6 +69,9 @@ var _slash_anim_timer: float = 0.0
 var _slash_dir: Vector2 = Vector2.RIGHT
 var _slash_hit_ids: Dictionary = {}
 var _last_attack_used_mouse: bool = true
+var _combo_flip: bool = false
+var _combo_reset_timer: float = 0.0
+var _chronos_trail_timer: float = 0.0
 
 var _held_item_kind: int = -1 # -1 = empty, 0 = bottle, 1 = knife
 var _held_item_name: String = ""
@@ -169,6 +172,16 @@ func _update_timers(delta: float) -> void:
 	_slash_cooldown_timer = maxf(0.0, _slash_cooldown_timer - delta)
 	_slash_anim_timer = maxf(0.0, _slash_anim_timer - delta)
 	_slash_lunge_timer = maxf(0.0, _slash_lunge_timer - delta)
+	_combo_reset_timer = maxf(0.0, _combo_reset_timer - delta)
+	if _combo_reset_timer <= 0.0:
+		_combo_flip = false
+
+	# Vệt mờ Chronos khi di chuyển nhanh trong Slow-Motion
+	if GameManager.is_chronos_active and velocity.length() > 75.0:
+		_chronos_trail_timer += delta
+		if _chronos_trail_timer >= 0.055:
+			_chronos_trail_timer = 0.0
+			_spawn_afterimage(Color(0.0, 0.85, 1.0, 0.38))
 
 
 func _process_normal_movement(delta: float, input_axis: float) -> void:
@@ -179,6 +192,9 @@ func _process_normal_movement(delta: float, input_axis: float) -> void:
 		var accel: float = ground_accel if on_floor_now else air_accel
 		var fric: float = ground_friction if on_floor_now else air_friction
 		if input_axis != 0.0:
+			# Bụi chân bật lên khi phanh / đổi hướng đột ngột trên sàn
+			if on_floor_now and absf(velocity.x) > 85.0 and signf(input_axis) != signf(velocity.x):
+				_spawn_dust(global_position)
 			velocity.x = move_toward(velocity.x, input_axis * move_speed, accel * delta)
 		else:
 			velocity.x = move_toward(velocity.x, 0.0, fric * delta)
@@ -296,10 +312,14 @@ func _start_slash() -> void:
 	slash_pivot.rotation = _slash_dir.angle()
 	velocity = _slash_dir * slash_lunge_speed
 
-	AudioManager.play_sfx(&"slash")
-	Juice.spawn_arc_slash(origin + _slash_dir * 16.0, _slash_dir)
-	_spawn_afterimage(Color(1.0, 0.16, 0.52, 0.5))
-	_play_squash(Vector2(1.20, 0.86), 0.10)
+	# Combo 2 nhịp chém xen kẽ (Slash A <-> Slash B)
+	_combo_flip = not _combo_flip
+	_combo_reset_timer = 0.55
+
+	AudioManager.play_sfx(&"slash", 0.08 if _combo_flip else 0.04)
+	Juice.spawn_arc_slash(origin + _slash_dir * 18.0, _slash_dir, _combo_flip)
+	_spawn_afterimage(Color(0.0, 0.94, 1.0, 0.55) if _combo_flip else Color(1.0, 0.16, 0.52, 0.55))
+	_play_squash(Vector2(1.22, 0.84), 0.10)
 	_set_anim(&"attack")
 	if anim_player != null and anim_player.has_animation(&"attack"):
 		anim_player.stop()
@@ -335,9 +355,10 @@ func _on_slash_area_entered(area: Area2D) -> void:
 		area.call("deflect", _slash_dir)
 		AudioManager.play_sfx(&"deflect_keng", 0.04, -1.0)
 		Juice.spawn_hit_spark(area.global_position, Color("#ffbe0b"))
-		Juice.hitstop(0.06)
-		Juice.screen_shake(5.5, 0.14, _slash_dir)
-		Juice.pulse_aberration(0.012, 0.18)
+		Juice.spawn_deflect_shockwave(area.global_position)
+		Juice.hitstop(0.065)
+		Juice.screen_shake(6.0, 0.15, _slash_dir)
+		Juice.pulse_aberration(0.014, 0.20)
 
 
 func _check_roll_door_kick() -> void:

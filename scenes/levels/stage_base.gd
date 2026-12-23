@@ -8,6 +8,7 @@ extends Node2D
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const VHS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/vhs_overlay.tscn")
 const RUN_SUMMARY_SCENE: PackedScene = preload("res://scenes/ui/run_summary_ui.tscn")
+const SPINNER_TEX: Texture2D = preload("res://assets/sprites/props/police_spinner.png")
 const REWIND_MAX_SNAPSHOTS: int = 30
 const REWIND_SAMPLE_INTERVAL: float = 0.06
 
@@ -32,6 +33,7 @@ var _rewind_sample_timer: float = 0.0
 var _playing_rewind: bool = false
 var _rewind_step_timer: float = 0.0
 var _rewind_step_interval: float = 0.015
+var _spinner: Sprite2D = null
 
 
 func _ready() -> void:
@@ -52,6 +54,8 @@ func _ready() -> void:
 		_unlock_exit()
 
 	_setup_rain()
+	_setup_dust_motes()
+	_setup_police_spinner()
 	_setup_swaying_cables()
 
 
@@ -61,6 +65,7 @@ func _process(delta: float) -> void:
 	_time += delta
 	_update_camera_lookahead(delta)
 	_update_swaying_cables()
+	_update_police_spinner(delta)
 	_update_rewind_buffer(delta)
 
 
@@ -176,23 +181,82 @@ func _update_camera_lookahead(delta: float) -> void:
 
 
 func _setup_rain() -> void:
-	var rain := CPUParticles2D.new()
-	rain.position = Vector2(stage_width * 0.5 + 40.0, -10.0)
-	rain.z_index = 30
-	rain.amount = rain_amount
-	rain.lifetime = 0.85
-	rain.preprocess = 1.0
-	rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
-	rain.emission_rect_extents = Vector2(stage_width * 0.56, 4.0)
-	rain.direction = Vector2(-0.32, 1.0)
-	rain.spread = 3.0
-	rain.gravity = Vector2.ZERO
-	rain.initial_velocity_min = 380.0
-	rain.initial_velocity_max = 460.0
-	rain.scale_amount_min = 1.0
-	rain.scale_amount_max = 1.6
-	rain.color = Color(0.55, 0.90, 1.0, 0.34)
-	add_child(rain)
+	# Mưa 2 lớp (xa mờ chậm + gần sắc nhanh) tạo chiều sâu Neo-Noir
+	var far_rain := CPUParticles2D.new()
+	far_rain.position = Vector2(stage_width * 0.5 + 30.0, -10.0)
+	far_rain.z_index = -12
+	far_rain.amount = maxi(35, int(rain_amount * 0.55))
+	far_rain.lifetime = 1.25
+	far_rain.preprocess = 1.0
+	far_rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	far_rain.emission_rect_extents = Vector2(stage_width * 0.56, 4.0)
+	far_rain.direction = Vector2(-0.26, 1.0)
+	far_rain.spread = 2.0
+	far_rain.gravity = Vector2.ZERO
+	far_rain.initial_velocity_min = 240.0
+	far_rain.initial_velocity_max = 290.0
+	far_rain.scale_amount_min = 0.8
+	far_rain.scale_amount_max = 1.1
+	far_rain.color = Color(0.42, 0.72, 0.95, 0.18)
+	add_child(far_rain)
+
+	var near_rain := CPUParticles2D.new()
+	near_rain.position = Vector2(stage_width * 0.5 + 40.0, -10.0)
+	near_rain.z_index = 30
+	near_rain.amount = rain_amount
+	near_rain.lifetime = 0.82
+	near_rain.preprocess = 1.0
+	near_rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	near_rain.emission_rect_extents = Vector2(stage_width * 0.56, 4.0)
+	near_rain.direction = Vector2(-0.34, 1.0)
+	near_rain.spread = 3.0
+	near_rain.gravity = Vector2.ZERO
+	near_rain.initial_velocity_min = 400.0
+	near_rain.initial_velocity_max = 480.0
+	near_rain.scale_amount_min = 1.0
+	near_rain.scale_amount_max = 1.6
+	near_rain.color = Color(0.62, 0.94, 1.0, 0.40)
+	add_child(near_rain)
+
+
+func _setup_dust_motes() -> void:
+	var dust := CPUParticles2D.new()
+	dust.position = Vector2(stage_width * 0.5, 220.0)
+	dust.z_index = 14
+	dust.amount = 22
+	dust.lifetime = 4.0
+	dust.preprocess = 2.0
+	dust.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	dust.emission_rect_extents = Vector2(stage_width * 0.48, 90.0)
+	dust.direction = Vector2(1.0, -0.25)
+	dust.spread = 35.0
+	dust.gravity = Vector2.ZERO
+	dust.initial_velocity_min = 4.0
+	dust.initial_velocity_max = 12.0
+	dust.scale_amount_min = 1.0
+	dust.scale_amount_max = 1.5
+	dust.color = Color(0.75, 0.95, 1.0, 0.25)
+	add_child(dust)
+
+
+func _setup_police_spinner() -> void:
+	# Xe bay cảnh sát Cyberpunk lướt chậm trên nền trời xa
+	_spinner = Sprite2D.new()
+	_spinner.texture = SPINNER_TEX
+	_spinner.z_index = -18
+	_spinner.scale = Vector2(0.55, 0.55)
+	_spinner.modulate = Color(0.75, 0.85, 1.0, 0.65)
+	_spinner.position = Vector2(-40.0, 86.0)
+	add_child(_spinner)
+
+
+func _update_police_spinner(delta: float) -> void:
+	if _spinner == null:
+		return
+	_spinner.position.x += 46.0 * delta
+	_spinner.position.y = 86.0 + sin(_time * 1.8) * 5.0
+	if _spinner.position.x > stage_width + 60.0:
+		_spinner.position.x = -60.0
 
 
 func _setup_swaying_cables() -> void:

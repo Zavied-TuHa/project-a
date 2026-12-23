@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/animated_banner.gd" id="1_ab"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/banner_neon_sheet.png" id="2_tex"]
+
+[node name="AnimatedBanner" type="Node2D"]
+z_index = 3
+script = ExtResource("1_ab")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+texture = ExtResource("2_tex")
+hframes = 4

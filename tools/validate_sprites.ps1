@@ -1,4 +1,4 @@
-﻿# Project A — External Sprite Drop-In Validator
+# Project A — External Sprite Drop-In Validator
 # Kiểm tra nhanh kích thước khung (80x64 Player / 64x64 Enemy), 32-bit RGBA và baseline chân y=63
 Add-Type -AssemblyName System.Drawing
 

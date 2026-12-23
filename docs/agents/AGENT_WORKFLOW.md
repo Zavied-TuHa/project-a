@@ -1,13 +1,13 @@
 # Project A — Multi-Agent Workflow (Katana ZERO Architecture)
 
-Hệ thống **7 Agent chuyên trách** xây dựng và kiểm thử Project A theo chuẩn **Katana ZERO** (`Godot 4.8-stable`, `640x360`, `gl_compatibility`).
+Hệ thống **7 Agent chuyên trách** cho **Project A** (`Godot 4.8-stable`, `640×360` viewport, `1280×720` window, `gl_compatibility`, `Nearest`).
 
 | Agent | Phạm vi sở hữu | Tiêu chí hoàn thành (DoD) |
 | :--- | :--- | :--- |
-| **`architect_agent`** | `project.godot`, `EventBus`, `GameManager`, `README.md` | Autoloads gọn nhẹ, Input Map chuột + phím chuẩn, `0` tham chiếu RPG cũ. |
-| **`gameplay_agent`** | `player.*`, `enemy_gangster.*`, `enemy_gunner.*`, `enemy_shield.*`, `bullet.*`, `breakable_door.*`, `throwable_item.*`, `exit_zone.*`, `stage_01..03.tscn` | 1-Hit-Kill, Wall-Slide/Jump, Roll i-frame, Mouse Slash + Bullet Deflect, Chronos, Door Kick, Pickup/Throw, 3 màn chơi hoàn chỉnh. |
-| **`art_asset_agent`** | `assets/sprites/**`, `ASSET_MANIFEST.md` | Pixel art Neo-Noir sắc nét (`Nearest`, RGBA trong suốt, viền `#181425`, tách bạch khỏi nền đêm). |
-| **`shader_vfx_agent`** | `assets/shaders/*.gdshader`, `juice.gd`, decals, `PointLight2D`, mưa `CPUParticles2D` | `crt_vhs`, `chronos_tint`, `hit_flash`, máu/tia lửa bám nền, đèn neon 60 FPS. |
-| **`audio_agent`** | `assets/audio/*.wav`, `scripts/autoload/audio_manager.gd` | Bộ SFX `.wav` tổng hợp đầy đủ (chém, KENG phản đạn, súng, cửa vỡ, Chronos, VHS Rewind) tự hạ pitch khi Slow-Mo. |
-| **`ui_juice_agent`** | `scenes/ui/hud.tscn`, `scenes/ui/vhs_overlay.tscn` | HUD tối giản chuẩn Katana ZERO (Chronos bar, Timer, Stage, Held Item), VHS Rewind `0.4s` khi chết. |
-| **`qa_git_agent`** | Toàn bộ dự án & Git | Headless import + smoke test 3 màn: `0` lỗi script, `0` đường dẫn `res://` gãy, commit sạch theo Conventional Commits. |
+| **`architect_agent`** | `project.godot`, `EventBus`, `GameManager`, `resources/enemies/*.tres`, `README.md`, `AGENT_WORKFLOW.md` | Autoloads gọn, `EnemyConfig` `.tres`, Input Map chuột + phím + Drop-Through, `0` rác RPG. |
+| **`gameplay_agent`** | `player.*`, `enemy_gangster.*`, `enemy_gunner.*`, `enemy_shield.*`, `bullet.*`, `scenes/props/*`, `stage_01..03.tscn` | 1-Hit-Kill, Combo Slash A↔B, Bullet Deflect, Chronos, `VisionRay`/`LaserRay` bị chắn bởi tường & cửa gỗ, màn cuộn ngang `1280px`. |
+| **`art_asset_agent`** | `assets/sprites/**`, `resources/animations/*.tres`, `STYLE_GUIDE.md`, `CREDITS_AND_LICENSES.md` | Chuẩn `80×64` (Player) / `64×64` (Enemy) baseline `y=63`, 32-bit RGBA, `Lossless`, `Mipmaps Off`, `Fix Alpha Border On`, ghi rõ nguồn & license. |
+| **`shader_vfx_agent`** | `assets/shaders/*.gdshader`, `juice.gd`, `scenes/vfx/*`, `PointLight2D`, mưa 2 lớp | `crt_vhs`, `chronos_tint`, `hit_flash`, `rain_puddle`, Shockwave phản đạn, Raycast decals (cap `120`), xác địch & vỏ đạn đóng băng. |
+| **`audio_agent`** | `assets/audio/*.{ogg,wav}`, `scripts/autoload/audio_manager.gd` | Ưu tiên nạp `.ogg` (`bgm_synthwave.ogg`, `rain_ambience.ogg`) fallback `.wav`; 19 SFX; Chronos `AudioEffectLowPassFilter` + live pitch-shift. |
+| **`ui_juice_agent`** | `scenes/ui/{hud,vhs_overlay,run_summary_ui}.tscn` | HUD tối giản (Chronos, Timer, Stage, Held Item, `crosshair.png`, mũi tên `GO ->` mép phải), VHS Rewind ring buffer & `TAPE COMPLETE`. |
+| **`qa_git_agent`** | `tools/validate_sprites.ps1`, `tools/qa_verify_stages.gd`, Git/GitHub | Chạy `qa_verify_stages.gd` xác minh LOS & `SpriteFrames` thật qua cả 3 stage (`Exit 0`), push sạch lên `origin/main`. |

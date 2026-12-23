@@ -7,6 +7,9 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_mist.png" id="5_mist"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/fuse_box.png" id="6_fuse"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/trash_can.png" id="7_trash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/hotel_sign.png" id="17_hotel"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_1.png" id="18_cb1"]
+[ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="19_ab"]
 [ext_resource type="PackedScene" path="res://scenes/props/fluorescent_light.tscn" id="8_fl"]
 [ext_resource type="PackedScene" path="res://scenes/props/neon_sign.tscn" id="9_ns"]
 [ext_resource type="PackedScene" path="res://scenes/props/rain_puddle.tscn" id="10_pud"]
@@ -82,6 +85,20 @@ texture = ExtResource("6_fuse")
 z_index = 2
 position = Vector2(138, 309)
 texture = ExtResource("7_trash")
+
+[node name="ControlBox1" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(248, 304)
+texture = ExtResource("18_cb1")
+
+[node name="HotelSign" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(560, 148)
+scale = Vector2(0.85, 0.85)
+texture = ExtResource("17_hotel")
+
+[node name="AnimatedBanner1" parent="Props" instance=ExtResource("19_ab")]
+position = Vector2(416, 178)
 
 [node name="Fluorescent1" parent="Props" instance=ExtResource("8_fl")]
 position = Vector2(84, 196)

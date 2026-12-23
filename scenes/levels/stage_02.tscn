@@ -2,9 +2,13 @@
 
 [ext_resource type="Script" path="res://scenes/levels/stage_base.gd" id="1_sb"]
 [ext_resource type="TileSet" path="res://resources/tilesets/neon_noir_tileset.tres" id="2_ts"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_sky.png" id="3_sky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_city.png" id="4_city"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_mist.png" id="5_mist"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/ind_bg.png" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/ind_far.png" id="4_city"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/ind_mid.png" id="5_mist"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_1.png" id="16_cb1"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_2.png" id="17_cb2"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="18_ba"]
+[ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="19_ab"]
 [ext_resource type="PackedScene" path="res://scenes/props/fluorescent_light.tscn" id="6_fl"]
 [ext_resource type="PackedScene" path="res://scenes/props/neon_sign.tscn" id="7_ns"]
 [ext_resource type="PackedScene" path="res://scenes/props/rain_puddle.tscn" id="8_pud"]
@@ -72,6 +76,24 @@ z_index = 0
 tile_set = ExtResource("2_ts")
 
 [node name="Props" type="Node2D" parent="."]
+
+[node name="ControlBox1" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(118, 304)
+texture = ExtResource("16_cb1")
+
+[node name="ControlBox2" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(672, 304)
+texture = ExtResource("17_cb2")
+
+[node name="BannerArrow" type="Sprite2D" parent="Props"]
+z_index = 2
+position = Vector2(920, 224)
+texture = ExtResource("18_ba")
+
+[node name="AnimatedBanner1" parent="Props" instance=ExtResource("19_ab")]
+position = Vector2(510, 174)
 
 [node name="FluorescentRoom1" parent="Props" instance=ExtResource("6_fl")]
 position = Vector2(190, 168)

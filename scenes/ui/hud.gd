@@ -9,7 +9,11 @@ extends CanvasLayer
 @onready var item_slot: Panel = $Root/TopRight/ItemSlot
 @onready var item_icon: TextureRect = $Root/TopRight/ItemSlot/ItemIcon
 @onready var item_label: Label = $Root/TopRight/ItemLabel
+@onready var go_edge_indicator: Label = $Root/GoEdgeIndicator
 @onready var crosshair: Sprite2D = $Crosshair
+
+var _stage_cleared: bool = false
+var _go_blink_time: float = 0.0
 
 
 func _ready() -> void:
@@ -20,6 +24,8 @@ func _ready() -> void:
 	_on_held_item_changed("", null)
 	if not Engine.is_editor_hint():
 		Input.set_mouse_mode(Input.MOUSE_MODE_HIDDEN)
+	if go_edge_indicator != null:
+		go_edge_indicator.visible = false
 
 
 func _exit_tree() -> void:
@@ -37,6 +43,23 @@ func _process(delta: float) -> void:
 		crosshair.position = get_viewport().get_mouse_position()
 		crosshair.rotation += delta * (4.5 if GameManager.is_chronos_active else 1.2)
 		crosshair.modulate = Color("#ffbe0b") if _is_bullet_near_player() else Color.WHITE
+
+	if go_edge_indicator != null and _stage_cleared:
+		_go_blink_time += delta * 7.0
+		var show_arrow: bool = _is_exit_offscreen_right()
+		go_edge_indicator.visible = show_arrow
+		if show_arrow:
+			go_edge_indicator.modulate.a = 0.55 + 0.45 * sin(_go_blink_time)
+			go_edge_indicator.position.x = 574.0 + sin(_go_blink_time * 1.3) * 4.0
+
+
+func _is_exit_offscreen_right() -> bool:
+	var cam: Camera2D = get_viewport().get_camera_2d()
+	var root: Node = get_tree().current_scene
+	if cam == null or root == null or not root.has_node("ExitZone"):
+		return false
+	var ez: Node2D = root.get_node("ExitZone") as Node2D
+	return ez.global_position.x > cam.position.x + 275.0
 
 
 func _is_bullet_near_player() -> bool:
@@ -64,9 +87,12 @@ func _on_held_item_changed(item_name: String, icon: Texture2D) -> void:
 
 func _on_stage_info_updated(_stage_index: int, stage_title: String, remaining_enemies: int) -> void:
 	stage_label.text = stage_title
+	_stage_cleared = (remaining_enemies <= 0)
 	if remaining_enemies > 0:
 		target_label.text = "TARGETS: %d" % remaining_enemies
 		target_label.add_theme_color_override("font_color", Color("#ff2a85"))
+		if go_edge_indicator != null:
+			go_edge_indicator.visible = false
 	else:
 		target_label.text = "CLEAR // GO ->"
 		target_label.add_theme_color_override("font_color", Color("#00f0ff"))

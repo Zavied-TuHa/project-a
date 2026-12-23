@@ -5,6 +5,7 @@ extends Node
 
 const HIT_SPARK_TEX: Texture2D = preload("res://assets/sprites/vfx/hit_spark.png")
 const SLASH_VFX_TEX: Texture2D = preload("res://assets/sprites/vfx/slash_vfx.png")
+const DEFLECT_BURST_TEX: Texture2D = preload("res://assets/sprites/vfx/deflect_burst.png")
 const CORPSE_SCENE: PackedScene = preload("res://scenes/vfx/enemy_corpse.tscn")
 const CASING_SCENE: PackedScene = preload("res://scenes/vfx/shell_casing.tscn")
 const MAX_DECALS: int = 120
@@ -98,7 +99,7 @@ func spawn_hit_spark(world_pos: Vector2, tint: Color = Color.WHITE) -> void:
 	tween.tween_callback(spr.queue_free)
 
 
-func spawn_arc_slash(world_pos: Vector2, aim_dir: Vector2) -> void:
+func spawn_arc_slash(world_pos: Vector2, aim_dir: Vector2, flip_v: bool = false) -> void:
 	var root: Node = get_tree().current_scene
 	if root == null:
 		return
@@ -108,13 +109,53 @@ func spawn_arc_slash(world_pos: Vector2, aim_dir: Vector2) -> void:
 	spr.frame = 0
 	spr.global_position = world_pos
 	spr.rotation = aim_dir.angle()
-	spr.modulate = Color(0.85, 1.0, 1.0, 1.0)
-	spr.z_index = 40
+	spr.scale = Vector2(1.25, -1.25 if flip_v else 1.25)
+	spr.modulate = Color(1.15, 1.35, 1.45, 1.0)
+	spr.z_index = 42
 	root.add_child(spr)
 
 	var tween: Tween = spr.create_tween()
-	tween.tween_property(spr, "frame", 2, 0.12)
+	tween.tween_property(spr, "frame", 2, 0.13)
 	tween.tween_callback(spr.queue_free)
+
+
+func spawn_deflect_shockwave(world_pos: Vector2) -> void:
+	var root: Node = get_tree().current_scene
+	if root == null:
+		return
+	# 1. Hand-drawn 6-frame impact burst (Warped City CC0)
+	var burst := Sprite2D.new()
+	burst.texture = DEFLECT_BURST_TEX
+	burst.hframes = 6
+	burst.frame = 0
+	burst.global_position = world_pos
+	burst.scale = Vector2(0.75, 0.75)
+	burst.modulate = Color(1.4, 1.2, 0.4, 0.95)
+	burst.z_index = 48
+	root.add_child(burst)
+	var bt: Tween = burst.create_tween()
+	bt.tween_property(burst, "frame", 5, 0.22)
+	bt.tween_callback(burst.queue_free)
+
+	# 2. Expanding crisp golden-white shockwave ring
+	var ring := Line2D.new()
+	ring.closed = true
+	ring.width = 2.4
+	ring.default_color = Color(1.0, 0.92, 0.45, 1.0)
+	ring.global_position = world_pos
+	ring.z_index = 49
+	var pts := PackedVector2Array()
+	for i in range(16):
+		var a: float = (float(i) / 16.0) * TAU
+		pts.append(Vector2(cos(a), sin(a)) * 6.0)
+	ring.points = pts
+	root.add_child(ring)
+
+	var rt: Tween = ring.create_tween()
+	rt.set_parallel(true)
+	rt.tween_property(ring, "scale", Vector2(5.5, 5.5), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	rt.tween_property(ring, "modulate:a", 0.0, 0.16)
+	rt.chain().tween_callback(ring.queue_free)
 
 
 func spawn_corpse(world_pos: Vector2, tex: Texture2D, facing: int, impulse: Vector2) -> void:
