@@ -6,6 +6,8 @@ extends Node2D
 const EXP_GEM_SCENE: PackedScene = preload("res://scenes/pickups/exp_gem.tscn")
 const HP_POTION_SCENE: PackedScene = preload("res://scenes/pickups/hp_potion.tscn")
 const MP_POTION_SCENE: PackedScene = preload("res://scenes/pickups/mp_potion.tscn")
+const STAT_WHEEL_SCENE: PackedScene = preload("res://scenes/ui/stat_wheel_ui.tscn")
+const GAME_OVER_SCENE: PackedScene = preload("res://scenes/ui/game_over_ui.tscn")
 
 @export_file("*.tscn") var next_stage_path: String = "res://scenes/levels/stage_02.tscn"
 
@@ -20,6 +22,8 @@ var _remaining_enemies: int = 0
 
 func _ready() -> void:
 	EventBus.enemy_died.connect(_on_enemy_died)
+	add_child(STAT_WHEEL_SCENE.instantiate())
+	add_child(GAME_OVER_SCENE.instantiate())
 	_setup_enemies()
 	_refresh_hud()
 

@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="UpgradeEntry" load_steps=2 format=3]
+[ext_resource type="Script" path="res://resources/upgrades/upgrade_entry.gd" id="1_ue"]
+[resource]
+script = ExtResource("1_ue")
+id = &"mp_large"
+label = "+18 MP"
+stat_type = &"MP"
+value = 18.0
+color = Color(0, 0.482353, 0.721569, 1)
+weight = 0.7
