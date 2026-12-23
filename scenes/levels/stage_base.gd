@@ -7,6 +7,9 @@ extends Node2D
 
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const VHS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/vhs_overlay.tscn")
+const RUN_SUMMARY_SCENE: PackedScene = preload("res://scenes/ui/run_summary_ui.tscn")
+const REWIND_MAX_SNAPSHOTS: int = 30
+const REWIND_SAMPLE_INTERVAL: float = 0.06
 
 @export var stage_index: int = 0
 @export var stage_title: String = "01 // TOKYO RAIN BALCONY"
@@ -23,6 +26,11 @@ const VHS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/vhs_overlay.tscn
 var _remaining_enemies: int = 0
 var _time: float = 0.0
 var _cables: Array[Line2D] = []
+var _rewind_history: Array[Dictionary] = []
+var _rewind_sample_timer: float = 0.0
+var _playing_rewind: bool = false
+var _rewind_step_timer: float = 0.0
+var _rewind_step_interval: float = 0.015
 
 
 func _ready() -> void:
@@ -33,7 +41,9 @@ func _ready() -> void:
 	GameManager.current_stage_index = stage_index
 	add_child(HUD_SCENE.instantiate())
 	add_child(VHS_OVERLAY_SCENE.instantiate())
+	add_child(RUN_SUMMARY_SCENE.instantiate())
 	EventBus.enemy_killed.connect(_on_enemy_killed)
+	EventBus.vhs_rewind_requested.connect(_on_vhs_rewind_requested)
 
 	_remaining_enemies = enemies_container.get_child_count()
 	EventBus.stage_info_updated.emit(stage_index, stage_title, _remaining_enemies)
@@ -50,6 +60,41 @@ func _process(delta: float) -> void:
 	_time += delta
 	_update_camera_lookahead(delta)
 	_update_swaying_cables()
+	_update_rewind_buffer(delta)
+
+
+func _update_rewind_buffer(delta: float) -> void:
+	if not is_instance_valid(player):
+		return
+	if _playing_rewind:
+		_rewind_step_timer += delta
+		while _rewind_step_timer >= _rewind_step_interval and not _rewind_history.is_empty():
+			_rewind_step_timer -= _rewind_step_interval
+			var snap: Dictionary = _rewind_history.pop_back()
+			player.global_position = snap["pos"]
+			player.flip_root.scale.x = float(snap["facing"])
+			player.sprite.visible = true
+			player.sprite.modulate = Color(0.55, 0.95, 1.0, 0.9)
+		return
+
+	if not player.is_dead:
+		_rewind_sample_timer += delta
+		if _rewind_sample_timer >= REWIND_SAMPLE_INTERVAL:
+			_rewind_sample_timer = 0.0
+			_rewind_history.append({
+				"pos": player.global_position,
+				"facing": player.facing_dir,
+			})
+			if _rewind_history.size() > REWIND_MAX_SNAPSHOTS:
+				_rewind_history.pop_front()
+
+
+func _on_vhs_rewind_requested(duration: float) -> void:
+	if _rewind_history.is_empty():
+		return
+	_playing_rewind = true
+	_rewind_step_timer = 0.0
+	_rewind_step_interval = maxf(0.008, (duration * 0.9) / float(maxi(1, _rewind_history.size())))
 
 
 func _build_modular_tilemap() -> void:

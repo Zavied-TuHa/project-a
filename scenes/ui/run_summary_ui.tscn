@@ -1,0 +1,88 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/run_summary_ui.gd" id="1_rs"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.0509804, 0.0392157, 0.101961, 0.95)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.941176, 1, 1)
+
+[node name="RunSummaryUI" type="CanvasLayer"]
+process_mode = 3
+layer = 60
+script = ExtResource("1_rs")
+
+[node name="Overlay" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.03, 0.02, 0.07, 0.78)
+
+[node name="Panel" type="Panel" parent="Overlay"]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -135.0
+offset_top = -82.0
+offset_right = 135.0
+offset_bottom = 82.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="TitleLabel" type="Label" parent="Overlay/Panel"]
+layout_mode = 0
+offset_top = 12.0
+offset_right = 270.0
+offset_bottom = 36.0
+theme_override_colors/font_color = Color(1, 0.164706, 0.521569, 1)
+theme_override_font_sizes/font_size = 15
+text = "TAPE COMPLETE // 03 STAGES"
+horizontal_alignment = 1
+
+[node name="StatsLabel" type="Label" parent="Overlay/Panel"]
+layout_mode = 0
+offset_top = 44.0
+offset_right = 270.0
+offset_bottom = 84.0
+theme_override_colors/font_color = Color(0.956863, 0.964706, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "TOTAL TIME: 00:00.00\nVHS REWINDS: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RankLabel" type="Label" parent="Overlay/Panel"]
+layout_mode = 0
+offset_top = 86.0
+offset_right = 270.0
+offset_bottom = 114.0
+theme_override_colors/font_color = Color(0, 0.941176, 1, 1)
+theme_override_font_sizes/font_size = 14
+text = "RANK: S"
+horizontal_alignment = 1
+
+[node name="PlayAgainButton" type="Button" parent="Overlay/Panel"]
+layout_mode = 0
+offset_left = 70.0
+offset_top = 120.0
+offset_right = 200.0
+offset_bottom = 148.0
+theme_override_font_sizes/font_size = 10
+text = "PLAY AGAIN"

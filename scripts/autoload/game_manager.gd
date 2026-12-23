@@ -21,6 +21,8 @@ const CHRONOS_TIME_SCALE: float = 0.28
 
 var current_stage_index: int = 0
 var stage_timer: float = 0.0
+var total_run_time: float = 0.0
+var rewind_count: int = 0
 var chronos: float = CHRONOS_MAX
 var is_chronos_active: bool = false
 var is_rewinding: bool = false
@@ -93,6 +95,7 @@ func trigger_vhs_rewind(duration: float = 0.40) -> void:
 	if is_rewinding:
 		return
 	is_rewinding = true
+	rewind_count += 1
 	set_chronos_active(false)
 	Engine.time_scale = 1.0
 	EventBus.vhs_rewind_requested.emit(duration)
@@ -108,9 +111,23 @@ func trigger_vhs_rewind(duration: float = 0.40) -> void:
 func advance_to_next_stage() -> void:
 	if is_rewinding:
 		return
-	current_stage_index = (current_stage_index + 1) % STAGES.size()
+	total_run_time += stage_timer
+	if current_stage_index >= STAGES.size() - 1:
+		set_chronos_active(false)
+		Engine.time_scale = 1.0
+		EventBus.run_completed.emit(total_run_time, rewind_count)
+		return
+	current_stage_index += 1
 	_reset_stage_state()
 	get_tree().change_scene_to_file(STAGES[current_stage_index])
+
+
+func restart_full_run() -> void:
+	current_stage_index = 0
+	total_run_time = 0.0
+	rewind_count = 0
+	_reset_stage_state()
+	get_tree().change_scene_to_file(STAGES[0])
 
 
 func get_current_stage_title() -> String:

@@ -29,7 +29,28 @@ var _pool_index: int = 0
 var _rain_player: AudioStreamPlayer = null
 var _bgm_player: AudioStreamPlayer = null
 var _lowpass_filter: AudioEffectLowPassFilter = null
+var _lowpass_index: int = -1
 var _chronos_active: bool = false
+
+
+func _exit_tree() -> void:
+	for p in _pool:
+		if is_instance_valid(p):
+			p.stop()
+			p.stream = null
+	if is_instance_valid(_rain_player):
+		_rain_player.stop()
+		_rain_player.stream = null
+	if is_instance_valid(_bgm_player):
+		_bgm_player.stop()
+		_bgm_player.stream = null
+	if _lowpass_index >= 0:
+		var bus_idx: int = AudioServer.get_bus_index(&"Master")
+		if bus_idx >= 0 and _lowpass_index < AudioServer.get_bus_effect_count(bus_idx):
+			AudioServer.remove_bus_effect(bus_idx, _lowpass_index)
+	_lowpass_filter = null
+	_lowpass_index = -1
+	_streams.clear()
 
 
 func _ready() -> void:
@@ -89,6 +110,7 @@ func _setup_chronos_lowpass() -> void:
 	_lowpass_filter = AudioEffectLowPassFilter.new()
 	_lowpass_filter.cutoff_hz = 20500.0
 	AudioServer.add_bus_effect(bus_idx, _lowpass_filter)
+	_lowpass_index = AudioServer.get_bus_effect_count(bus_idx) - 1
 
 
 func _setup_ambience_and_bgm() -> void:
@@ -96,7 +118,7 @@ func _setup_ambience_and_bgm() -> void:
 		_rain_player = AudioStreamPlayer.new()
 		_rain_player.stream = load("res://assets/audio/rain_ambience.wav")
 		_rain_player.volume_db = -17.0
-		_rain_player.finished.connect(func() -> void: _rain_player.play())
+		_rain_player.finished.connect(_on_rain_finished)
 		add_child(_rain_player)
 		_rain_player.play()
 
@@ -104,6 +126,16 @@ func _setup_ambience_and_bgm() -> void:
 		_bgm_player = AudioStreamPlayer.new()
 		_bgm_player.stream = load("res://assets/audio/bgm_synthwave.wav")
 		_bgm_player.volume_db = -14.0
-		_bgm_player.finished.connect(func() -> void: _bgm_player.play())
+		_bgm_player.finished.connect(_on_bgm_finished)
 		add_child(_bgm_player)
+		_bgm_player.play()
+
+
+func _on_rain_finished() -> void:
+	if is_instance_valid(_rain_player):
+		_rain_player.play()
+
+
+func _on_bgm_finished() -> void:
+	if is_instance_valid(_bgm_player):
 		_bgm_player.play()

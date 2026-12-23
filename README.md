@@ -14,11 +14,13 @@ Tựa game hành động 2D Neo-Noir nhịp độ cao phát triển trên **Godo
 | :--- | :--- |
 | Di chuyển | `A` / `D` hoặc `←` / `→` |
 | Nhảy / Wall-Jump | `Space` / `W` / `↑` |
-| Lăn né (Roll i-frame) | `Shift` / `S` / `↓` |
-| Chém Katana (theo chuột) / Phản đạn | `Chuột trái` / `J` / `X` |
-| Chronos Slow-Motion | `Chuột phải` / `Q` / `K` |
+| Tụt xuyên bệ 1 chiều (Drop-Through) | `S + Space` hoặc `↓ + Space` |
+| Lăn né (Roll i-frame) | `Shift` |
+| Chém Katana 360° (theo chuột) / Phản đạn | `Chuột trái` |
+| Chém Katana theo hướng phím | `J` / `X` |
+| Chronos Slow-Motion (0.28x + Low-Pass) | `Chuột phải` / `Q` / `K` |
 | Nhặt & Ném vật thể | `E` / `Chuột giữa` |
-| Chơi lại ải tức thì (VHS Rewind) | `R` |
+| Tua băng VHS Rewind chơi lại tức thì | `R` |
 
 ## 3. Ba màn chơi Neo-Noir
 1. **Stage 01 — Neon Rain Corridor:** Hành lang mưa đêm, cửa gỗ phá được, Gangster & Gunner.
