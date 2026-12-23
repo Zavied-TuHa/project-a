@@ -1,91 +1,155 @@
 class_name StageBase
 extends Node2D
 
-## Script nền cho các màn đấu (stage_01, stage_02): quản lý quái, rơi vật phẩm, mở cổng & parallax.
+## Nền chung cho 3 màn Neo-Noir (stage_01..03):
+## Quản lý mục tiêu, mở ExitZone, Camera Look-Ahead theo chuột, mưa chéo, đèn neon nhấp nháy & dây điện đung đưa.
 
-const EXP_GEM_SCENE: PackedScene = preload("res://scenes/pickups/exp_gem.tscn")
-const HP_POTION_SCENE: PackedScene = preload("res://scenes/pickups/hp_potion.tscn")
-const MP_POTION_SCENE: PackedScene = preload("res://scenes/pickups/mp_potion.tscn")
-const STAT_WHEEL_SCENE: PackedScene = preload("res://scenes/ui/stat_wheel_ui.tscn")
-const GAME_OVER_SCENE: PackedScene = preload("res://scenes/ui/game_over_ui.tscn")
+const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
+const VHS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/vhs_overlay.tscn")
 
-@export_file("*.tscn") var next_stage_path: String = "res://scenes/levels/stage_02.tscn"
+@export var stage_index: int = 0
+@export var stage_title: String = "01 // NEON RAIN CORRIDOR"
+@export var rain_amount: int = 85
 
 @onready var enemies_container: Node2D = $Enemies
-@onready var portal: Area2D = $Portal
-@onready var hud: CanvasLayer = $HUD
+@onready var exit_zone: Area2D = $ExitZone
 @onready var player: Player = $Player
+@onready var camera: Camera2D = $Camera2D
 @onready var bg_mid: Sprite2D = $Background/BgMid
+@onready var lighting_node: Node2D = get_node_or_null("Lighting") as Node2D
 
 var _remaining_enemies: int = 0
+var _time: float = 0.0
+var _cables: Array[Line2D] = []
+var _light_base_energies: Dictionary = {}
 
 
 func _ready() -> void:
-	EventBus.enemy_died.connect(_on_enemy_died)
-	add_child(STAT_WHEEL_SCENE.instantiate())
-	add_child(GAME_OVER_SCENE.instantiate())
-	_setup_enemies()
-	_refresh_hud()
+	GameManager.current_stage_index = stage_index
+	add_child(HUD_SCENE.instantiate())
+	add_child(VHS_OVERLAY_SCENE.instantiate())
+	EventBus.enemy_killed.connect(_on_enemy_killed)
 
-
-func _process(_delta: float) -> void:
-	# Hiệu ứng parallax rất nhẹ theo vị trí X của nhân vật
-	if bg_mid != null and is_instance_valid(player):
-		var offset_x: float = (player.global_position.x - 320.0) * -0.04
-		bg_mid.position.x = 320.0 + offset_x
-
-
-func _setup_enemies() -> void:
-	var scale_mult: float = 1.0 + float(maxi(0, GameManager.current_stage - 1)) * 0.25
-	var children: Array[Node] = enemies_container.get_children()
-	_remaining_enemies = 0
-	for child in children:
-		if child.has_method("apply_difficulty_scale"):
-			child.call("apply_difficulty_scale", scale_mult)
-		_remaining_enemies += 1
-
+	_remaining_enemies = enemies_container.get_child_count()
+	EventBus.stage_info_updated.emit(stage_index, stage_title, _remaining_enemies)
 	if _remaining_enemies == 0:
-		_unlock_portal()
+		_unlock_exit()
+
+	_setup_rain()
+	_setup_swaying_cables()
+	_cache_lights()
 
 
-func _on_enemy_died(_enemy: Node2D, exp_reward: int, world_position: Vector2) -> void:
-	_spawn_drops(exp_reward, world_position)
+func _process(delta: float) -> void:
+	_time += delta
+	_update_camera_lookahead(delta)
+	_update_parallax()
+	_update_flickering_lights()
+	_update_swaying_cables()
+
+
+func _on_enemy_killed(_enemy: Node2D, _pos: Vector2) -> void:
 	_remaining_enemies = maxi(0, _remaining_enemies - 1)
-	_refresh_hud()
+	EventBus.stage_info_updated.emit(stage_index, stage_title, _remaining_enemies)
 	if _remaining_enemies == 0:
-		EventBus.stage_cleared.emit(GameManager.current_stage)
-		_unlock_portal()
+		EventBus.stage_cleared.emit(stage_index)
+		_unlock_exit()
 
 
-func _spawn_drops(exp_reward: int, world_pos: Vector2) -> void:
-	# Tách EXP thành 2-3 viên ngọc để cảm giác hút ngọc đã tay
-	var gem_count: int = 3 if exp_reward >= 12 else 2
-	var base_val: int = maxi(1, exp_reward / gem_count)
-	var remainder: int = exp_reward - (base_val * gem_count)
-
-	for i in range(gem_count):
-		var gem: Area2D = EXP_GEM_SCENE.instantiate() as Area2D
-		gem.global_position = world_pos + Vector2(randf_range(-8.0, 8.0), randf_range(-6.0, 2.0))
-		gem.set("value", float(base_val + (remainder if i == 0 else 0)))
-		call_deferred("add_child", gem)
-
-	# Tỉ lệ rơi bình HP / MP
-	var roll: float = randf()
-	if roll < 0.22:
-		var hp_pot: Area2D = HP_POTION_SCENE.instantiate() as Area2D
-		hp_pot.global_position = world_pos + Vector2(randf_range(-10.0, 10.0), -4.0)
-		call_deferred("add_child", hp_pot)
-	elif roll < 0.42:
-		var mp_pot: Area2D = MP_POTION_SCENE.instantiate() as Area2D
-		mp_pot.global_position = world_pos + Vector2(randf_range(-10.0, 10.0), -4.0)
-		call_deferred("add_child", mp_pot)
+func _unlock_exit() -> void:
+	if exit_zone != null and exit_zone.has_method("unlock"):
+		exit_zone.call("unlock")
 
 
-func _unlock_portal() -> void:
-	if portal != null and portal.has_method("activate"):
-		portal.call("activate", next_stage_path)
+func _update_camera_lookahead(delta: float) -> void:
+	if camera == null:
+		return
+	var mouse_rel: Vector2 = get_global_mouse_position() - Vector2(320.0, 180.0)
+	var look_offset := Vector2(
+		clampf(mouse_rel.x * 0.045, -14.0, 14.0),
+		clampf(mouse_rel.y * 0.04, -8.0, 8.0)
+	)
+	camera.position = camera.position.lerp(Vector2(320.0, 180.0) + look_offset, clampf(delta * 8.0, 0.0, 1.0))
 
 
-func _refresh_hud() -> void:
-	if hud != null and hud.has_method("update_stage_info"):
-		hud.call("update_stage_info", GameManager.current_stage, _remaining_enemies)
+func _update_parallax() -> void:
+	if bg_mid != null and is_instance_valid(player):
+		bg_mid.position.x = 320.0 + (player.global_position.x - 320.0) * -0.045
+
+
+func _setup_rain() -> void:
+	var rain := CPUParticles2D.new()
+	rain.position = Vector2(360.0, -10.0)
+	rain.z_index = 30
+	rain.amount = rain_amount
+	rain.lifetime = 0.85
+	rain.preprocess = 1.0
+	rain.emission_shape = CPUParticles2D.EMISSION_SHAPE_RECTANGLE
+	rain.emission_rect_extents = Vector2(380.0, 4.0)
+	rain.direction = Vector2(-0.32, 1.0)
+	rain.spread = 3.0
+	rain.gravity = Vector2.ZERO
+	rain.initial_velocity_min = 380.0
+	rain.initial_velocity_max = 460.0
+	rain.scale_amount_min = 1.0
+	rain.scale_amount_max = 1.6
+	rain.color = Color(0.55, 0.90, 1.0, 0.34)
+	add_child(rain)
+
+
+func _setup_swaying_cables() -> void:
+	var spans: Array = [
+		[Vector2(20, 18), Vector2(210, 18)],
+		[Vector2(230, 18), Vector2(440, 18)],
+		[Vector2(455, 18), Vector2(624, 18)],
+	]
+	for span in spans:
+		var line := Line2D.new()
+		line.width = 1.2
+		line.default_color = Color(0.08, 0.07, 0.14, 0.92)
+		line.z_index = 5
+		line.set_meta("p0", span[0])
+		line.set_meta("p1", span[1])
+		line.set_meta("phase", randf() * TAU)
+		add_child(line)
+		_cables.append(line)
+
+
+func _update_swaying_cables() -> void:
+	for cable in _cables:
+		var p0: Vector2 = cable.get_meta("p0")
+		var p1: Vector2 = cable.get_meta("p1")
+		var phase: float = float(cable.get_meta("phase"))
+		var sag: float = 20.0 + sin(_time * 1.9 + phase) * 4.0
+		var sway_x: float = cos(_time * 1.3 + phase) * 5.0
+		var mid: Vector2 = (p0 + p1) * 0.5 + Vector2(sway_x, sag)
+		var pts := PackedVector2Array()
+		for i in range(9):
+			var t: float = float(i) / 8.0
+			var q0: Vector2 = p0.lerp(mid, t)
+			var q1: Vector2 = mid.lerp(p1, t)
+			pts.append(q0.lerp(q1, t))
+		cable.points = pts
+
+
+func _cache_lights() -> void:
+	if lighting_node == null:
+		return
+	for child in lighting_node.get_children():
+		if child is PointLight2D:
+			_light_base_energies[child.get_instance_id()] = (child as PointLight2D).energy
+
+
+func _update_flickering_lights() -> void:
+	if lighting_node == null:
+		return
+	var idx: int = 0
+	for child in lighting_node.get_children():
+		if child is PointLight2D:
+			var pl: PointLight2D = child as PointLight2D
+			var base_e: float = float(_light_base_energies.get(pl.get_instance_id(), 1.1))
+			# Nhấp nháy đèn neon huỳnh quang nhẹ, không gây chói
+			var wave: float = sin(_time * (5.5 + float(idx) * 2.1)) * 0.08
+			var glitch: float = -0.22 if (int(_time * 17.0 + float(idx) * 11.0) % 37 == 0) else 0.0
+			pl.energy = maxf(0.35, base_e + wave + glitch)
+			idx += 1

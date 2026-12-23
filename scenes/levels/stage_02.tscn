@@ -1,13 +1,16 @@
-[gd_scene load_steps=14 format=3]
+[gd_scene load_steps=19 format=3]
 
 [ext_resource type="Script" path="res://scenes/levels/stage_base.gd" id="1_sb"]
-[ext_resource type="Texture2D" path="res://assets/sprites/env/bg_layer_far.png" id="2_bgf"]
-[ext_resource type="Texture2D" path="res://assets/sprites/env/bg_layer_mid.png" id="3_bgm"]
-[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="4_player"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemy_melee.tscn" id="5_em"]
-[ext_resource type="PackedScene" path="res://scenes/characters/enemy_ranged.tscn" id="6_er"]
-[ext_resource type="PackedScene" path="res://scenes/interactables/portal.tscn" id="7_portal"]
-[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="8_hud"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/bg_city_far.png" id="2_bgf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/bg_city_mid.png" id="3_bgm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/env/light_soft.png" id="4_lt"]
+[ext_resource type="PackedScene" path="res://scenes/characters/player.tscn" id="5_pl"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_gangster.tscn" id="6_eg"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_gunner.tscn" id="7_egun"]
+[ext_resource type="PackedScene" path="res://scenes/characters/enemy_shield.tscn" id="8_esh"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/breakable_door.tscn" id="9_door"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/throwable_item.tscn" id="10_item"]
+[ext_resource type="PackedScene" path="res://scenes/interactables/exit_zone.tscn" id="11_exit"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_floor"]
 size = Vector2(640, 40)
@@ -15,18 +18,26 @@ size = Vector2(640, 40)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wall"]
 size = Vector2(16, 360)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_ceiling"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ceil"]
 size = Vector2(640, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_plat_side"]
-size = Vector2(136, 12)
+size = Vector2(175, 10)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_plat_mid"]
-size = Vector2(160, 12)
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_plat_center"]
+size = Vector2(210, 10)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_shaft_wall"]
+size = Vector2(14, 130)
 
 [node name="Stage02" type="Node2D"]
 script = ExtResource("1_sb")
-next_stage_path = "res://scenes/levels/stage_01.tscn"
+stage_index = 1
+stage_title = "02 // SUBWAY DEPOT"
+rain_amount = 70
+
+[node name="CanvasModulate" type="CanvasModulate" parent="."]
+color = Color(0.54, 0.56, 0.70, 1)
 
 [node name="Background" type="Node2D" parent="."]
 z_index = -10
@@ -38,6 +49,29 @@ texture = ExtResource("2_bgf")
 [node name="BgMid" type="Sprite2D" parent="Background"]
 position = Vector2(320, 180)
 texture = ExtResource("3_bgm")
+
+[node name="Lighting" type="Node2D" parent="."]
+
+[node name="NeonGoldLeft" type="PointLight2D" parent="Lighting"]
+position = Vector2(130, 210)
+color = Color(1, 0.745098, 0.0431373, 1)
+energy = 1.2
+texture = ExtResource("4_lt")
+texture_scale = 2.7
+
+[node name="NeonCyanMid" type="PointLight2D" parent="Lighting"]
+position = Vector2(320, 120)
+color = Color(0, 0.941176, 1, 1)
+energy = 1.35
+texture = ExtResource("4_lt")
+texture_scale = 2.9
+
+[node name="NeonRedRight" type="PointLight2D" parent="Lighting"]
+position = Vector2(530, 260)
+color = Color(1, 0.117647, 0.258824, 1)
+energy = 1.2
+texture = ExtResource("4_lt")
+texture_scale = 2.5
 
 [node name="Geometry" type="Node2D" parent="."]
 
@@ -54,14 +88,14 @@ offset_left = -320.0
 offset_top = -20.0
 offset_right = 320.0
 offset_bottom = 20.0
-color = Color(0.172549, 0.207843, 0.301961, 1)
+color = Color(0.11, 0.10, 0.18, 1)
 
 [node name="TopTrim" type="ColorRect" parent="Geometry/Floor"]
 offset_left = -320.0
 offset_top = -20.0
 offset_right = 320.0
-offset_bottom = -17.0
-color = Color(0.482353, 0.572549, 0.698039, 1)
+offset_bottom = -18.0
+color = Color(1, 0.745098, 0.0431373, 0.85)
 
 [node name="LeftWall" type="StaticBody2D" parent="Geometry" groups=["world"]]
 position = Vector2(8, 180)
@@ -76,7 +110,7 @@ offset_left = -8.0
 offset_top = -180.0
 offset_right = 8.0
 offset_bottom = 180.0
-color = Color(0.14902, 0.176471, 0.258824, 1)
+color = Color(0.09, 0.08, 0.16, 1)
 
 [node name="RightWall" type="StaticBody2D" parent="Geometry" groups=["world"]]
 position = Vector2(632, 180)
@@ -91,7 +125,7 @@ offset_left = -8.0
 offset_top = -180.0
 offset_right = 8.0
 offset_bottom = 180.0
-color = Color(0.14902, 0.176471, 0.258824, 1)
+color = Color(0.09, 0.08, 0.16, 1)
 
 [node name="Ceiling" type="StaticBody2D" parent="Geometry" groups=["world"]]
 position = Vector2(320, 8)
@@ -99,128 +133,131 @@ collision_layer = 1
 collision_mask = 0
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/Ceiling"]
-shape = SubResource("RectangleShape2D_ceiling")
+shape = SubResource("RectangleShape2D_ceil")
 
 [node name="Fill" type="ColorRect" parent="Geometry/Ceiling"]
 offset_left = -320.0
 offset_top = -8.0
 offset_right = 320.0
 offset_bottom = 8.0
-color = Color(0.14902, 0.176471, 0.258824, 1)
+color = Color(0.09, 0.08, 0.16, 1)
 
-[node name="PlatformLowMid" type="StaticBody2D" parent="Geometry" groups=["world"]]
-position = Vector2(320, 264)
+[node name="DeckLeft" type="StaticBody2D" parent="Geometry" groups=["world"]]
+position = Vector2(115, 240)
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformLowMid"]
-shape = SubResource("RectangleShape2D_plat_mid")
-one_way_collision = true
-
-[node name="Fill" type="ColorRect" parent="Geometry/PlatformLowMid"]
-offset_left = -80.0
-offset_top = -6.0
-offset_right = 80.0
-offset_bottom = 6.0
-color = Color(0.262745, 0.309804, 0.431373, 1)
-
-[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformLowMid"]
-offset_left = -80.0
-offset_top = -6.0
-offset_right = 80.0
-offset_bottom = -4.0
-color = Color(0.482353, 0.572549, 0.698039, 1)
-
-[node name="PlatformHighLeft" type="StaticBody2D" parent="Geometry" groups=["world"]]
-position = Vector2(132, 202)
-collision_layer = 1
-collision_mask = 0
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformHighLeft"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/DeckLeft"]
 shape = SubResource("RectangleShape2D_plat_side")
 one_way_collision = true
 
-[node name="Fill" type="ColorRect" parent="Geometry/PlatformHighLeft"]
-offset_left = -68.0
-offset_top = -6.0
-offset_right = 68.0
-offset_bottom = 6.0
-color = Color(0.262745, 0.309804, 0.431373, 1)
+[node name="Fill" type="ColorRect" parent="Geometry/DeckLeft"]
+offset_left = -87.5
+offset_top = -5.0
+offset_right = 87.5
+offset_bottom = 5.0
+color = Color(0.14, 0.13, 0.23, 1)
 
-[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformHighLeft"]
-offset_left = -68.0
-offset_top = -6.0
-offset_right = 68.0
-offset_bottom = -4.0
-color = Color(0.243137, 0.537255, 0.282353, 1)
+[node name="TopTrim" type="ColorRect" parent="Geometry/DeckLeft"]
+offset_left = -87.5
+offset_top = -5.0
+offset_right = 87.5
+offset_bottom = -3.0
+color = Color(0, 0.941176, 1, 0.9)
 
-[node name="PlatformHighRight" type="StaticBody2D" parent="Geometry" groups=["world"]]
-position = Vector2(508, 202)
+[node name="DeckRight" type="StaticBody2D" parent="Geometry" groups=["world"]]
+position = Vector2(525, 240)
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformHighRight"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/DeckRight"]
 shape = SubResource("RectangleShape2D_plat_side")
 one_way_collision = true
 
-[node name="Fill" type="ColorRect" parent="Geometry/PlatformHighRight"]
-offset_left = -68.0
-offset_top = -6.0
-offset_right = 68.0
-offset_bottom = 6.0
-color = Color(0.262745, 0.309804, 0.431373, 1)
+[node name="Fill" type="ColorRect" parent="Geometry/DeckRight"]
+offset_left = -87.5
+offset_top = -5.0
+offset_right = 87.5
+offset_bottom = 5.0
+color = Color(0.14, 0.13, 0.23, 1)
 
-[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformHighRight"]
-offset_left = -68.0
-offset_top = -6.0
-offset_right = 68.0
-offset_bottom = -4.0
-color = Color(0.243137, 0.537255, 0.282353, 1)
+[node name="TopTrim" type="ColorRect" parent="Geometry/DeckRight"]
+offset_left = -87.5
+offset_top = -5.0
+offset_right = 87.5
+offset_bottom = -3.0
+color = Color(1, 0.164706, 0.521569, 0.9)
 
-[node name="PlatformTopCenter" type="StaticBody2D" parent="Geometry" groups=["world"]]
-position = Vector2(320, 142)
+[node name="TopBridge" type="StaticBody2D" parent="Geometry" groups=["world"]]
+position = Vector2(320, 152)
 collision_layer = 1
 collision_mask = 0
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/PlatformTopCenter"]
-shape = SubResource("RectangleShape2D_plat_mid")
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/TopBridge"]
+shape = SubResource("RectangleShape2D_plat_center")
 one_way_collision = true
 
-[node name="Fill" type="ColorRect" parent="Geometry/PlatformTopCenter"]
-offset_left = -80.0
-offset_top = -6.0
-offset_right = 80.0
-offset_bottom = 6.0
-color = Color(0.262745, 0.309804, 0.431373, 1)
+[node name="Fill" type="ColorRect" parent="Geometry/TopBridge"]
+offset_left = -105.0
+offset_top = -5.0
+offset_right = 105.0
+offset_bottom = 5.0
+color = Color(0.14, 0.13, 0.23, 1)
 
-[node name="TopTrim" type="ColorRect" parent="Geometry/PlatformTopCenter"]
-offset_left = -80.0
-offset_top = -6.0
-offset_right = 80.0
-offset_bottom = -4.0
-color = Color(0.482353, 0.572549, 0.698039, 1)
+[node name="TopTrim" type="ColorRect" parent="Geometry/TopBridge"]
+offset_left = -105.0
+offset_top = -5.0
+offset_right = 105.0
+offset_bottom = -3.0
+color = Color(0, 0.941176, 1, 0.9)
 
-[node name="Portal" parent="." instance=ExtResource("7_portal")]
-position = Vector2(320, 136)
+[node name="WallJumpShaft" type="StaticBody2D" parent="Geometry" groups=["world"]]
+position = Vector2(210, 180)
+collision_layer = 1
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Geometry/WallJumpShaft"]
+shape = SubResource("RectangleShape2D_shaft_wall")
+
+[node name="Fill" type="ColorRect" parent="Geometry/WallJumpShaft"]
+offset_left = -7.0
+offset_top = -65.0
+offset_right = 7.0
+offset_bottom = 65.0
+color = Color(0.16, 0.14, 0.26, 1)
+
+[node name="Interactables" type="Node2D" parent="."]
+
+[node name="Door1" parent="Interactables" instance=ExtResource("9_door")]
+position = Vector2(320, 320)
+
+[node name="Bottle1" parent="Interactables" instance=ExtResource("10_item")]
+position = Vector2(150, 312)
+item_kind = 0
+
+[node name="Knife1" parent="Interactables" instance=ExtResource("10_item")]
+position = Vector2(85, 228)
+item_kind = 1
 
 [node name="Enemies" type="Node2D" parent="."]
 
-[node name="EnemyMelee1" parent="Enemies" instance=ExtResource("5_em")]
-position = Vector2(320, 258)
+[node name="ShieldGuard1" parent="Enemies" instance=ExtResource("8_esh")]
+position = Vector2(370, 320)
 
-[node name="EnemyMelee2" parent="Enemies" instance=ExtResource("5_em")]
-position = Vector2(520, 320)
+[node name="Gunner1" parent="Enemies" instance=ExtResource("7_egun")]
+position = Vector2(560, 320)
 
-[node name="EnemyRanged1" parent="Enemies" instance=ExtResource("6_er")]
-position = Vector2(132, 140)
+[node name="Gangster1" parent="Enemies" instance=ExtResource("6_eg")]
+position = Vector2(515, 235)
 
-[node name="EnemyRanged2" parent="Enemies" instance=ExtResource("6_er")]
-position = Vector2(508, 140)
+[node name="Gunner2" parent="Enemies" instance=ExtResource("7_egun")]
+position = Vector2(360, 147)
 
-[node name="Player" parent="." instance=ExtResource("4_player")]
-position = Vector2(72, 320)
+[node name="ExitZone" parent="." instance=ExtResource("11_exit")]
+position = Vector2(320, 147)
+
+[node name="Player" parent="." instance=ExtResource("5_pl")]
+position = Vector2(60, 320)
 
 [node name="Camera2D" type="Camera2D" parent="."]
 position = Vector2(320, 180)
-
-[node name="HUD" parent="." instance=ExtResource("8_hud")]
