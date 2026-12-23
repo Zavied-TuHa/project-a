@@ -8,6 +8,7 @@ extends Node2D
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const VHS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/vhs_overlay.tscn")
 const PAUSE_MENU_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
+const DIALOGUE_BOX_SCENE: PackedScene = preload("res://scenes/ui/dialogue_box.tscn")
 const RUN_SUMMARY_SCENE: PackedScene = preload("res://scenes/ui/run_summary_ui.tscn")
 const SPINNER_TEX: Texture2D = preload("res://assets/sprites/props/police_spinner.png")
 const REWIND_MAX_SNAPSHOTS: int = 30
@@ -43,9 +44,12 @@ func _ready() -> void:
 		return
 
 	GameManager.current_stage_index = stage_index
-	add_child(HUD_SCENE.instantiate())
+	var hud_node: Node = HUD_SCENE.instantiate()
+	add_child(hud_node)
 	add_child(VHS_OVERLAY_SCENE.instantiate())
 	add_child(PAUSE_MENU_SCENE.instantiate())
+	var dlg_node: Node = DIALOGUE_BOX_SCENE.instantiate()
+	add_child(dlg_node)
 	add_child(RUN_SUMMARY_SCENE.instantiate())
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	EventBus.vhs_rewind_requested.connect(_on_vhs_rewind_requested)
@@ -54,6 +58,17 @@ func _ready() -> void:
 	EventBus.stage_info_updated.emit(stage_index, stage_title, _remaining_enemies)
 	if _remaining_enemies == 0:
 		_unlock_exit()
+
+	var obj_text: String = GameManager.get_stage_objective(stage_index)
+	var briefing: Array = GameManager.consume_stage_briefing(stage_index)
+	if not briefing.is_empty() and dlg_node.has_method("start_dialogue"):
+		dlg_node.dialogue_finished.connect(func() -> void:
+			if hud_node.has_method("show_objective_banner"):
+				hud_node.call("show_objective_banner", obj_text)
+		)
+		dlg_node.call("start_dialogue", briefing)
+	elif hud_node.has_method("show_objective_banner"):
+		hud_node.call("show_objective_banner", obj_text)
 
 	_setup_rain()
 	_setup_dust_motes()
@@ -95,7 +110,7 @@ func _build_modular_tilemap() -> void:
 			_paint_rect(solid_tile_layer, 1, 10, 24, 1, Vector2i(4, 1))
 			_paint_door_wall(26)
 			_paint_rect(wall_deco_layer, 27, 19, 25, 1, Vector2i(1, 1))
-			_paint_supported_platform(32, 16, 12, Vector2i(3, 0), false)
+			_paint_supported_platform(33, 16, 11, Vector2i(3, 0), false)
 			_paint_rect(solid_tile_layer, 35, 20, 6, 1, Vector2i(2, 1))
 			_paint_door_wall(53)
 			_paint_rect(wall_deco_layer, 54, 19, 25, 1, Vector2i(1, 1))
@@ -107,12 +122,12 @@ func _build_modular_tilemap() -> void:
 			_paint_rect(solid_tile_layer, 1, 9, 24, 1, Vector2i(4, 1))
 			_paint_door_wall(25)
 			_paint_rect(wall_deco_layer, 26, 12, 26, 8, Vector2i(5, 1))
-			_paint_supported_platform(30, 16, 14, Vector2i(3, 0), true)
+			_paint_supported_platform(33, 16, 12, Vector2i(3, 0), true)
 			_paint_rect(solid_tile_layer, 35, 20, 6, 1, Vector2i(2, 1))
 			_paint_door_wall(52)
 			_paint_rect(wall_deco_layer, 53, 11, 24, 9, Vector2i(5, 1))
-			_paint_supported_platform(56, 16, 9, Vector2i(3, 0), true)
-			_paint_supported_platform(64, 12, 10, Vector2i(3, 1), true)
+			_paint_supported_platform(59, 16, 7, Vector2i(3, 0), true)
+			_paint_supported_platform(66, 12, 9, Vector2i(3, 1), true)
 			_paint_door_wall(77)
 			_paint_rect(wall_deco_layer, 78, 12, 21, 8, Vector2i(5, 1))
 			_paint_supported_platform(82, 16, 11, Vector2i(3, 1), true)
@@ -125,7 +140,7 @@ func _build_modular_tilemap() -> void:
 			_paint_rect(solid_tile_layer, 1, 10, 24, 1, Vector2i(4, 1))
 			_paint_door_wall(25)
 			_paint_rect(wall_deco_layer, 26, 12, 26, 8, Vector2i(4, 0))
-			_paint_supported_platform(31, 16, 15, Vector2i(3, 0), false)
+			_paint_supported_platform(33, 16, 13, Vector2i(3, 0), false)
 			_paint_rect(solid_tile_layer, 36, 20, 8, 1, Vector2i(2, 1))
 			_paint_door_wall(52)
 			_paint_rect(wall_deco_layer, 53, 11, 24, 9, Vector2i(4, 0))
@@ -142,7 +157,7 @@ func _build_modular_tilemap() -> void:
 			_paint_rect(wall_deco_layer, 28, 8, 29, 12, Vector2i(5, 1))
 			_paint_rect(solid_tile_layer, 28, 10, 14, 1, Vector2i(4, 1)) # Trần gắn Laser2 (x=28..41, nhường headroom cho tầng 2!)
 			_paint_rect(solid_tile_layer, 42, 7, 15, 1, Vector2i(4, 1))  # Trần cao phía trên Tier 2!
-			_paint_supported_platform(34, 16, 12, Vector2i(3, 0), true)
+			_paint_supported_platform(36, 16, 10, Vector2i(3, 0), true)
 			_paint_supported_platform(46, 12, 9, Vector2i(3, 1), true)
 			_paint_rect(solid_tile_layer, 38, 20, 8, 1, Vector2i(2, 1))
 			_paint_door_wall(57)
@@ -176,9 +191,9 @@ func _build_modular_tilemap() -> void:
 
 
 func _paint_door_wall(wall_x: int) -> void:
-	# Tường chắn LOS kín phía trên cửa gỗ + dầm thép ngang khung cửa
-	_paint_rect(solid_tile_layer, wall_x, 1, 1, 16, Vector2i(2, 0))
-	wall_deco_layer.set_cell(Vector2i(wall_x, 16), 0, Vector2i(4, 2))
+	# Tường chắn LOS phía trên cửa gỗ: y = 1..15 (đáy ở 256px -> khe cửa cao 64px = 1.68x Player height!)
+	_paint_rect(solid_tile_layer, wall_x, 1, 1, 15, Vector2i(2, 0))
+	wall_deco_layer.set_cell(Vector2i(wall_x, 15), 0, Vector2i(4, 2))
 
 
 func _paint_supported_platform(x0: int, y: int, width: int, atlas_coords: Vector2i, use_truss: bool) -> void:

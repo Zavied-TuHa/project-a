@@ -245,8 +245,12 @@ func _process_normal_movement(delta: float, input_axis: float) -> void:
 			AudioManager.play_sfx(&"wall_slide", 0.08, -10.0)
 	else:
 		_wall_sfx_timer = 0.18
-		var g: float = gravity_rise if velocity.y < 0.0 else gravity_fall
-		velocity.y = minf(velocity.y + g * delta, max_fall_speed)
+		if on_floor_now and velocity.y >= 0.0:
+			# Giữ lực bám nhẹ trên sàn/cầu thang chéo để không bị trọng lực triệt tiêu tốc độ leo dốc
+			velocity.y = 12.0
+		else:
+			var g: float = gravity_rise if velocity.y < 0.0 else gravity_fall
+			velocity.y = minf(velocity.y + g * delta, max_fall_speed)
 
 	# Tiếng bước chân khi chạy trên sàn ướt
 	if on_floor_now and absf(velocity.x) > 35.0:

@@ -96,10 +96,13 @@ position = Vector2(1135, 288)
 texture = ExtResource("21_dump")
 
 [node name="StairsRoom2" parent="Props" instance=ExtResource("22_st")]
-position = Vector2(416, 320)
+position = Vector2(464, 320)
+
+[node name="StairsRoom3" parent="Props" instance=ExtResource("22_st")]
+position = Vector2(880, 320)
 
 [node name="StairsTier2" parent="Props" instance=ExtResource("22_st")]
-position = Vector2(960, 256)
+position = Vector2(992, 256)
 
 [node name="ControlBox2" type="Sprite2D" parent="Props"]
 z_index = 2
@@ -171,7 +174,7 @@ item_kind = 0
 position = Vector2(290, 320)
 
 [node name="Gangster2" parent="Enemies" instance=ExtResource("13_eg")]
-position = Vector2(448, 320)
+position = Vector2(556, 320)
 
 [node name="GunnerRoom2" parent="Enemies" instance=ExtResource("14_egun")]
 position = Vector2(730, 320)
@@ -180,10 +183,10 @@ position = Vector2(730, 320)
 position = Vector2(1010, 320)
 
 [node name="GunnerTier1" parent="Enemies" instance=ExtResource("14_egun")]
-position = Vector2(970, 256)
+position = Vector2(980, 256)
 
 [node name="GangsterTier2" parent="Enemies" instance=ExtResource("13_eg")]
-position = Vector2(1110, 192)
+position = Vector2(1130, 192)
 
 [node name="ShieldRoom4" parent="Enemies" instance=ExtResource("15_esh")]
 position = Vector2(1345, 320)

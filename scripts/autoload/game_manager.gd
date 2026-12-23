@@ -18,6 +18,39 @@ const STAGE_TITLES: Array[String] = [
 	"05 // TOWER PENTHOUSE",
 ]
 
+const STAGE_OBJECTIVES: Array[String] = [
+	"CONTRACT 01 // ELIMINATE ALL TARGETS",
+	"CONTRACT 02 // BREACH SUBWAY DEPOT",
+	"CONTRACT 03 // CLEAR THE NEON HOTEL",
+	"CONTRACT 04 // DISABLE LASERS & ASCEND",
+	"FINAL CONTRACT // DUEL: THE HEADHUNTER",
+]
+
+const STAGE_BRIEFINGS: Array = [
+	[
+		{"speaker": "HANDLER", "text": "Tape 01 loaded. Syndicate couriers are holed up in Sector 4 Rain Alley."},
+		{"speaker": "HANDLER", "text": "No witnesses. Kick through the doors, deflect their fire, and clear the alley."},
+		{"speaker": "ZERO", "text": "...Understood. Starting the tape."},
+	],
+	[
+		{"speaker": "HANDLER", "text": "Good work. The depot ahead is crawling with armored Riot Guards and fuel drums."},
+		{"speaker": "HANDLER", "text": "Roll behind shields—or slice a red barrel to clear the room in one blast."},
+	],
+	[
+		{"speaker": "HANDLER", "text": "Neon Hotel. Syndicate lieutenants locked themselves behind reinforced glass."},
+		{"speaker": "ZERO", "text": "Glass won't stop a blade. Neither will Chronos."},
+	],
+	[
+		{"speaker": "HANDLER", "text": "Factory Skyline security is live. Red laser grids cover the corridors."},
+		{"speaker": "HANDLER", "text": "Cut the red wall switches to kill the beams—or roll straight through with Chronos."},
+	],
+	[
+		{"speaker": "HANDLER", "text": "Final floor. The Tower Penthouse. One last target stands between you and the exit."},
+		{"speaker": "HEADHUNTER", "text": "Another Chronos ghost? Let's see whose blade breaks first on this rooftop!"},
+		{"speaker": "ZERO", "text": "Draw."},
+	],
+]
+
 const CHRONOS_MAX: float = 100.0
 const CHRONOS_DRAIN_PER_SEC: float = 34.0
 const CHRONOS_RECOVER_PER_SEC: float = 24.0
@@ -32,6 +65,22 @@ var is_chronos_active: bool = false
 var is_rewinding: bool = false
 var is_player_dead: bool = false
 var _hitstop_active: bool = false
+var _seen_briefings: Dictionary = {}
+
+
+func consume_stage_briefing(index: int) -> Array:
+	if _seen_briefings.has(index):
+		return []
+	_seen_briefings[index] = true
+	if index >= 0 and index < STAGE_BRIEFINGS.size():
+		return STAGE_BRIEFINGS[index]
+	return []
+
+
+func get_stage_objective(index: int) -> String:
+	if index >= 0 and index < STAGE_OBJECTIVES.size():
+		return STAGE_OBJECTIVES[index]
+	return "ELIMINATE ALL TARGETS"
 
 
 func _ready() -> void:
@@ -133,6 +182,7 @@ func start_stage(index: int) -> void:
 	if current_stage_index == 0:
 		total_run_time = 0.0
 		rewind_count = 0
+		_seen_briefings.clear()
 	get_tree().paused = false
 	_reset_stage_state()
 	get_tree().change_scene_to_file(STAGES[current_stage_index])

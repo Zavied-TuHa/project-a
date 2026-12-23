@@ -4,7 +4,7 @@ extends CharacterBody2D
 ## Lính Khiên Nặng (Shield Guard): chặn hoàn toàn chém Katana phía trước!
 ## Người chơi phải lăn (Roll) ra sau lưng chém hoặc ném đồ / đạp cửa phá thế.
 
-enum State { PATROL, CHASE, TELEGRAPH, BASH, RECOVER, STUNNED }
+enum State { PATROL, INVESTIGATE, CHASE, TELEGRAPH, BASH, RECOVER, STUNNED }
 
 const CORPSE_TEX: Texture2D = preload("res://assets/sprites/enemies/shield_dead.png")
 
@@ -29,6 +29,11 @@ var _facing: int = -1
 var _state_timer: float = 0.0
 var _cooldown_timer: float = 0.0
 var _anim_timer: float = 0.0
+var _los_lost_timer: float = 0.0
+var _wall_stuck_timer: float = 0.0
+var _last_chase_x: float = 0.0
+var _turn_delay_timer: float = 0.0
+var _investigate_target_x: float = 0.0
 var _dead: bool = false
 
 
@@ -57,6 +62,8 @@ func _physics_process(delta: float) -> void:
 	match _state:
 		State.PATROL:
 			_process_patrol(delta, player)
+		State.INVESTIGATE:
+			_process_investigate(delta, player)
 		State.CHASE:
 			_process_chase(delta, player)
 		State.TELEGRAPH:
@@ -144,22 +151,79 @@ func _process_patrol(delta: float, player: Node2D) -> void:
 		alert_label.visible = true
 
 
+func _process_investigate(delta: float, player: Node2D) -> void:
+	_state_timer -= delta
+	if player != null and global_position.distance_to(player.global_position) <= detect_range and absf(player.global_position.y - global_position.y) < 75.0 and _has_line_of_sight(player):
+		_state = State.CHASE
+		_los_lost_timer = 0.0
+		alert_label.text = "!"
+		alert_label.add_theme_color_override("font_color", Color("#ff1e42"))
+		alert_label.visible = true
+		return
+	var dx: float = _investigate_target_x - global_position.x
+	if absf(dx) < 16.0 or _state_timer <= 0.0 or is_on_wall():
+		velocity.x = 0.0
+		if is_on_wall():
+			_set_facing(-_facing)
+		alert_label.visible = false
+		_state = State.PATROL
+		return
+	_set_facing(1 if dx > 0.0 else -1)
+	if is_on_floor() and not floor_ray.is_colliding():
+		velocity.x = 0.0
+		_animate(delta, 0, 3, 4.5)
+	else:
+		velocity.x = float(_facing) * move_speed * 0.7
+		_animate(delta, 4, 9, 6.5)
+
+
 func _process_chase(delta: float, player: Node2D) -> void:
 	if player == null or GameManager.is_player_dead:
 		_state = State.PATROL
 		alert_label.visible = false
 		return
+
+	var sees_now: bool = _has_line_of_sight(player) and absf(player.global_position.y - global_position.y) < 75.0
+	if sees_now:
+		_los_lost_timer = 0.0
+	else:
+		_los_lost_timer += delta
+		if _los_lost_timer >= 2.5:
+			alert_label.visible = false
+			_set_facing(-_facing)
+			_state = State.PATROL
+			return
+
 	var dx: float = player.global_position.x - global_position.x
 	var dist: float = global_position.distance_to(player.global_position)
-	# Xoay chậm một chút để Player có cửa sổ lăn ra sau lưng chém!
-	if absf(dx) > 14.0 and _cooldown_timer <= 0.65:
-		_set_facing(1 if dx > 0.0 else -1)
+	# Độ trễ xoay khiên rõ ràng (0.42s) khi Player lăn ra sau lưng để tạo cửa sổ phản công!
+	var desired_dir: int = 1 if dx >= 0.0 else -1
+	if desired_dir != _facing and absf(dx) > 12.0:
+		_turn_delay_timer += delta
+		if _turn_delay_timer >= 0.42:
+			_turn_delay_timer = 0.0
+			_set_facing(desired_dir)
+	else:
+		_turn_delay_timer = 0.0
 
-	if dist <= bash_range and absf(player.global_position.y - global_position.y) < 36.0 and _cooldown_timer <= 0.0:
+	if sees_now and dist <= bash_range and absf(player.global_position.y - global_position.y) < 36.0 and _cooldown_timer <= 0.0:
 		_state = State.TELEGRAPH
 		_state_timer = telegraph_time
 		velocity.x = 0.0
 		sprite.frame = 10
+		return
+
+	if is_on_wall() or absf(global_position.x - _last_chase_x) < 0.4:
+		_wall_stuck_timer += delta
+	else:
+		_wall_stuck_timer = 0.0
+	_last_chase_x = global_position.x
+
+	if _wall_stuck_timer >= 0.50:
+		_wall_stuck_timer = 0.0
+		_set_facing(-_facing)
+		alert_label.visible = false
+		_state = State.PATROL
 		return
 
 	if is_on_floor() and not floor_ray.is_colliding():
@@ -225,8 +289,9 @@ func _on_noise_emitted(origin: Vector2, radius: float) -> void:
 	if _dead or _state != State.PATROL:
 		return
 	if global_position.distance_to(origin) <= radius and absf(origin.y - global_position.y) < 72.0:
-		_set_facing(1 if origin.x >= global_position.x else -1)
-		_state = State.CHASE
+		_investigate_target_x = origin.x
+		_state_timer = 2.2
+		_state = State.INVESTIGATE
 		alert_label.text = "?"
 		alert_label.add_theme_color_override("font_color", Color("#ffbe0b"))
 		alert_label.visible = true

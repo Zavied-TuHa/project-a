@@ -4,10 +4,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/door_wood.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
-size = Vector2(12, 46)
+size = Vector2(12, 62)
 
 [sub_resource type="OccluderPolygon2D" id="OccluderPolygon2D_door"]
-polygon = PackedVector2Array(-4, -46, 4, -46, 4, 0, -4, 0)
+polygon = PackedVector2Array(-4, -62, 4, -62, 4, 0, -4, 0)
 
 [node name="DestructibleDoor" type="StaticBody2D"]
 z_index = 6
@@ -16,19 +16,20 @@ collision_mask = 0
 script = ExtResource("1_dd")
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
-position = Vector2(0, -24)
+position = Vector2(0, -32)
+scale = Vector2(1, 1.33)
 texture = ExtResource("2_tex")
 hframes = 2
 
 [node name="CyanGlow" type="Line2D" parent="."]
 z_index = 1
-points = PackedVector2Array(-6, -47, 6, -47, 6, 0, -6, 0)
+points = PackedVector2Array(-6, -63, 6, -63, 6, 0, -6, 0)
 closed = true
 width = 1.5
 default_color = Color(0, 0.941176, 1, 0.92)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -23)
+position = Vector2(0, -31)
 shape = SubResource("RectangleShape2D_door")
 
 [node name="LightOccluder2D" type="LightOccluder2D" parent="."]

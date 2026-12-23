@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 ## Lính cận chiến Neo-Noir (1-Hit-Kill): tuần tra, hiện '!' khi thấy Player, telegraph 0.38s rồi lao chém.
 
-enum State { PATROL, CHASE, TELEGRAPH, ATTACK, RECOVER, STUNNED }
+enum State { PATROL, INVESTIGATE, CHASE, TELEGRAPH, ATTACK, RECOVER, STUNNED }
 
 const CORPSE_TEX: Texture2D = preload("res://assets/sprites/enemies/gangster_dead.png")
 
@@ -28,6 +28,10 @@ var _facing: int = -1
 var _state_timer: float = 0.0
 var _cooldown_timer: float = 0.0
 var _anim_timer: float = 0.0
+var _los_lost_timer: float = 0.0
+var _wall_stuck_timer: float = 0.0
+var _last_chase_x: float = 0.0
+var _investigate_target_x: float = 0.0
 var _dead: bool = false
 
 
@@ -56,6 +60,8 @@ func _physics_process(delta: float) -> void:
 	match _state:
 		State.PATROL:
 			_process_patrol(delta, player)
+		State.INVESTIGATE:
+			_process_investigate(delta, player)
 		State.CHASE:
 			_process_chase(delta, player)
 		State.TELEGRAPH:
@@ -125,27 +131,102 @@ func _process_patrol(delta: float, player: Node2D) -> void:
 		alert_label.visible = true
 
 
+func _process_investigate(delta: float, player: Node2D) -> void:
+	_state_timer -= delta
+	if player != null and _can_see_player(player):
+		_state = State.CHASE
+		_los_lost_timer = 0.0
+		alert_label.text = "!"
+		alert_label.add_theme_color_override("font_color", Color("#ff1e42"))
+		alert_label.visible = true
+		return
+
+	var dx: float = _investigate_target_x - global_position.x
+	if absf(dx) < 16.0 or _state_timer <= 0.0:
+		velocity.x = 0.0
+		alert_label.visible = false
+		_state = State.PATROL
+		return
+
+	_set_facing(1 if dx > 0.0 else -1)
+	if is_on_wall():
+		if not _try_open_blocking_door():
+			_set_facing(-_facing)
+			alert_label.visible = false
+			_state = State.PATROL
+			return
+	if is_on_floor() and not floor_ray.is_colliding():
+		velocity.x = 0.0
+		_animate(delta, 0, 3, 5.0)
+	else:
+		velocity.x = float(_facing) * move_speed * 0.72
+		_animate(delta, 4, 11, 9.0)
+
+
 func _process_chase(delta: float, player: Node2D) -> void:
 	if player == null or GameManager.is_player_dead:
 		_state = State.PATROL
 		alert_label.visible = false
 		return
+
+	var sees_now: bool = _can_see_player(player)
+	if sees_now:
+		_los_lost_timer = 0.0
+	else:
+		_los_lost_timer += delta
+		if _los_lost_timer >= 2.5:
+			# Mất dấu quá 2.5s -> quay về tuần tra, không bám tường mãi
+			alert_label.visible = false
+			_set_facing(-_facing)
+			_state = State.PATROL
+			return
+
 	var dx: float = player.global_position.x - global_position.x
 	var dist: float = global_position.distance_to(player.global_position)
-	if absf(dx) > 4.0:
+	if absf(dx) > 6.0:
 		_set_facing(1 if dx > 0.0 else -1)
-	if dist <= attack_range and absf(player.global_position.y - global_position.y) < 36.0 and _cooldown_timer <= 0.0:
+
+	if sees_now and dist <= attack_range and absf(player.global_position.y - global_position.y) < 36.0 and _cooldown_timer <= 0.0:
 		_state = State.TELEGRAPH
 		_state_timer = telegraph_time
-		velocity.x = 0.0
+		velocity.x = float(-_facing) * 38.0 # Kéo đà nhẹ trước khi lao chém
 		sprite.frame = 12
 		return
+
+	if is_on_wall():
+		if _try_open_blocking_door():
+			_wall_stuck_timer = 0.0
+			return
+		_wall_stuck_timer += delta
+	elif absf(global_position.x - _last_chase_x) < 0.5:
+		_wall_stuck_timer += delta
+	else:
+		_wall_stuck_timer = 0.0
+	_last_chase_x = global_position.x
+
+	if _wall_stuck_timer >= 0.45:
+		_wall_stuck_timer = 0.0
+		_set_facing(-_facing)
+		alert_label.visible = false
+		_state = State.PATROL
+		return
+
 	if is_on_floor() and not floor_ray.is_colliding():
 		velocity.x = 0.0
 		_animate(delta, 0, 3, 5.0)
 	else:
 		velocity.x = float(_facing) * move_speed
 		_animate(delta, 4, 11, 11.0)
+
+
+func _try_open_blocking_door() -> bool:
+	for i in range(get_slide_collision_count()):
+		var col: KinematicCollision2D = get_slide_collision(i)
+		var c: Object = col.get_collider()
+		if c is Node and (c as Node).is_in_group(&"doors") and c.has_method("kick_open"):
+			c.call("kick_open", Vector2(float(_facing), 0.0))
+			return true
+	return false
 
 
 func _process_telegraph(delta: float) -> void:
@@ -204,8 +285,9 @@ func _on_noise_emitted(origin: Vector2, radius: float) -> void:
 	if _dead or _state != State.PATROL:
 		return
 	if global_position.distance_to(origin) <= radius and absf(origin.y - global_position.y) < 72.0:
-		_set_facing(1 if origin.x >= global_position.x else -1)
-		_state = State.CHASE
+		_investigate_target_x = origin.x
+		_state_timer = 2.2
+		_state = State.INVESTIGATE
 		alert_label.text = "?"
 		alert_label.add_theme_color_override("font_color", Color("#ffbe0b"))
 		alert_label.visible = true

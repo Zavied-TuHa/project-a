@@ -161,7 +161,7 @@ position = Vector2(790, 320)
 position = Vector2(920, 320)
 
 [node name="Glass2" parent="Props" instance=ExtResource("19_gl")]
-position = Vector2(1128, 320)
+position = Vector2(1088, 320)
 
 [node name="Door3" parent="Props" instance=ExtResource("9_door")]
 position = Vector2(1432, 320)

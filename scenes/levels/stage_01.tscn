@@ -107,7 +107,7 @@ position = Vector2(1070, 296)
 texture = ExtResource("20_bar")
 
 [node name="StairsRoom2" parent="Props" instance=ExtResource("23_st")]
-position = Vector2(448, 320)
+position = Vector2(464, 320)
 
 [node name="BannerSushi" type="Sprite2D" parent="Props"]
 z_index = 2
@@ -165,7 +165,7 @@ item_kind = 1
 position = Vector2(310, 320)
 
 [node name="GangsterDoor1" parent="Enemies" instance=ExtResource("13_eg")]
-position = Vector2(458, 320)
+position = Vector2(548, 320)
 
 [node name="GangsterCatwalk" parent="Enemies" instance=ExtResource("13_eg")]
 position = Vector2(610, 256)

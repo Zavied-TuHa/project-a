@@ -12,6 +12,7 @@ const BATTERY_SEGMENTS: int = 10
 @onready var target_label: Label = $Root/TopBar/TargetLabel
 @onready var item_slot: Panel = $Root/TopBar/ItemSlot
 @onready var item_icon: TextureRect = $Root/TopBar/ItemSlot/ItemIcon
+@onready var objective_banner: Label = $Root/ObjectiveBanner
 @onready var go_edge_indicator: Label = $Root/GoEdgeIndicator
 @onready var crosshair: Sprite2D = $Crosshair
 
@@ -97,6 +98,19 @@ func _on_chronos_changed(current: float, max_val: float, active: bool) -> void:
 func _on_held_item_changed(_item_name: String, icon: Texture2D) -> void:
 	item_icon.texture = icon
 	item_slot.modulate = Color.WHITE if icon != null else Color(0.55, 0.48, 0.62, 0.55)
+
+
+func show_objective_banner(text: String) -> void:
+	if objective_banner == null:
+		return
+	objective_banner.text = text
+	objective_banner.visible = true
+	objective_banner.modulate.a = 0.0
+	var tw: Tween = objective_banner.create_tween()
+	tw.tween_property(objective_banner, "modulate:a", 1.0, 0.25)
+	tw.tween_interval(1.9)
+	tw.tween_property(objective_banner, "modulate:a", 0.0, 0.45)
+	tw.tween_callback(func() -> void: objective_banner.visible = false)
 
 
 func _on_stage_info_updated(_stage_index: int, stage_title: String, remaining_enemies: int) -> void:

@@ -29,6 +29,15 @@ func _ready() -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if GameManager.is_rewinding:
 		return
+	# Không mở Pause đè lên hộp thoại hoặc bảng tổng kết Tape Complete
+	var stage: Node = get_parent()
+	if stage != null:
+		var dlg: Node = stage.get_node_or_null("DialogueBox")
+		if dlg != null and dlg.has_method("is_active") and bool(dlg.call("is_active")):
+			return
+		var sum: Node = stage.get_node_or_null("RunSummaryUI")
+		if sum != null and sum.has_node("Overlay") and (sum.get_node("Overlay") as Control).visible:
+			return
 	if event.is_action_pressed("pause_game") or event.is_action_pressed("ui_cancel"):
 		if _is_open:
 			_resume()

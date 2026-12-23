@@ -1,0 +1,88 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/dialogue_box.gd" id="1_db"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_dlg"]
+bg_color = Color(0.0431373, 0.0352941, 0.0941176, 0.94)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.941176, 1, 0.92)
+
+[node name="DialogueBox" type="CanvasLayer"]
+process_mode = 3
+layer = 50
+script = ExtResource("1_db")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="Panel" parent="Root"]
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -236.0
+offset_top = -92.0
+offset_right = 236.0
+offset_bottom = -12.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_styles/panel = SubResource("StyleBoxFlat_dlg")
+
+[node name="PortraitBg" type="ColorRect" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = 68.0
+offset_bottom = 68.0
+color = Color(0.24, 0.18, 0.06, 1)
+
+[node name="Glyph" type="Label" parent="Root/Panel/PortraitBg"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_font_sizes/font_size = 24
+text = "☎"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="SpeakerLabel" type="Label" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 8.0
+offset_right = 320.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(1, 0.745098, 0.0431373, 1)
+theme_override_font_sizes/font_size = 9
+text = "HANDLER"
+
+[node name="TextLabel" type="Label" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 78.0
+offset_top = 24.0
+offset_right = 460.0
+offset_bottom = 64.0
+theme_override_colors/font_color = Color(0.95, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 8
+autowrap_mode = 3
+
+[node name="HintLabel" type="Label" parent="Root/Panel"]
+layout_mode = 0
+offset_left = 290.0
+offset_top = 64.0
+offset_right = 462.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0.62, 0.78, 0.92, 0.8)
+theme_override_font_sizes/font_size = 6
+text = "[SPACE / LMB] NEXT   •   [TAB] SKIP"
+horizontal_alignment = 2

@@ -108,7 +108,7 @@ position = Vector2(960, 304)
 texture = ExtResource("20_sofa")
 
 [node name="StairsHall" parent="Props" instance=ExtResource("24_st")]
-position = Vector2(432, 320)
+position = Vector2(464, 320)
 
 [node name="AnimatedBanner1" parent="Props" instance=ExtResource("17_ab")]
 position = Vector2(1140, 188)

@@ -3,7 +3,7 @@ extends CharacterBody2D
 
 ## Xạ thủ Neo-Noir: chiếu tia laser đỏ ngắm trước 0.52s rồi bắn đạn nhanh (để Player căn phản đạn!).
 
-enum State { IDLE, AIM, SHOOT, STUNNED }
+enum State { IDLE, AIM, SHOOT, REPOSITION, STUNNED }
 
 const BULLET_SCENE: PackedScene = preload("res://scenes/characters/bullet.tscn")
 const CORPSE_TEX: Texture2D = preload("res://assets/sprites/enemies/gunner_dead.png")
@@ -60,6 +60,8 @@ func _physics_process(delta: float) -> void:
 			_process_aim(delta, player)
 		State.SHOOT:
 			_process_shoot(delta)
+		State.REPOSITION:
+			_process_reposition(delta)
 		State.STUNNED:
 			_process_stunned(delta)
 
@@ -168,6 +170,29 @@ func _process_shoot(delta: float) -> void:
 	_state_timer -= delta
 	sprite.frame = 12 if _state_timer > 0.11 else 13
 	if _state_timer <= 0.0:
+		# Giật lùi nạp đạn chiến thuật (tránh đứng chết 1 chỗ, không bước xuống vực hay húc tường)
+		_state = State.REPOSITION
+		_state_timer = 0.42
+
+
+func _process_reposition(delta: float) -> void:
+	_state_timer -= delta
+	var retreat_dir: float = float(-_facing)
+	if is_on_wall():
+		velocity.x = 0.0
+	else:
+		# Kiểm tra mép sàn phía sau trước khi lùi để không rơi xuống vực
+		var space: PhysicsDirectSpaceState2D = get_world_2d().direct_space_state
+		var probe_from: Vector2 = global_position + Vector2(retreat_dir * 14.0, -4.0)
+		var q := PhysicsRayQueryParameters2D.create(probe_from, probe_from + Vector2(0, 18.0), 1)
+		if space.intersect_ray(q).is_empty():
+			velocity.x = 0.0
+		else:
+			velocity.x = retreat_dir * 48.0
+	_anim_timer += delta * 8.0
+	sprite.frame = 4 + (int(_anim_timer) % 6)
+	if _state_timer <= 0.0:
+		velocity.x = 0.0
 		alert_label.visible = false
 		_state = State.IDLE
 
