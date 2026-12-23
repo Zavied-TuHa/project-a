@@ -1,117 +1,130 @@
 extends Node
 
-## Autoload quản lý trạng thái run hiện tại: ải, cấp độ, EXP, chỉ số và pause/reset.
+## Autoload quản lý vòng lặp ải, Chronos Slow-Motion, 1-Hit-Kill và VHS Rewind.
 
-const DEFAULT_STATS_PATH: String = "res://resources/stats/default_player_stats.tres"
+const STAGES: Array[String] = [
+	"res://scenes/levels/stage_01.tscn",
+	"res://scenes/levels/stage_02.tscn",
+	"res://scenes/levels/stage_03.tscn",
+]
 
-var current_stage: int = 1
-var level: int = 1
-var current_exp: int = 0
-var exp_to_next_level: int = 30
-var is_run_active: bool = false
-var player_stats: PlayerStats = null
+const STAGE_TITLES: Array[String] = [
+	"01 // NEON RAIN CORRIDOR",
+	"02 // SUBWAY DEPOT",
+	"03 // CENTRAL TOWER ROOFTOP",
+]
+
+const CHRONOS_MAX: float = 100.0
+const CHRONOS_DRAIN_PER_SEC: float = 34.0
+const CHRONOS_RECOVER_PER_SEC: float = 24.0
+const CHRONOS_TIME_SCALE: float = 0.28
+
+var current_stage_index: int = 0
+var stage_timer: float = 0.0
+var chronos: float = CHRONOS_MAX
+var is_chronos_active: bool = false
+var is_rewinding: bool = false
+var is_player_dead: bool = false
+var _hitstop_active: bool = false
 
 
 func _ready() -> void:
-	# Luôn chạy kể cả khi cây scene bị pause (ví dụ lúc quay StatWheelUI)
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	start_new_run()
 
 
-func start_new_run() -> void:
-	var base_stats: Resource = load(DEFAULT_STATS_PATH)
-	if base_stats is PlayerStats:
-		player_stats = (base_stats as PlayerStats).duplicate(true) as PlayerStats
-	else:
-		player_stats = PlayerStats.new()
-
-	player_stats.reset_vitals()
-	current_stage = 1
-	level = 1
-	current_exp = 0
-	exp_to_next_level = 30
-	is_run_active = true
-	set_paused(false)
-	_emit_all_stats()
-
-
-func add_exp(amount: int) -> void:
-	if not is_run_active or amount <= 0:
+func _process(delta: float) -> void:
+	if is_rewinding:
 		return
 
-	current_exp += amount
-	while current_exp >= exp_to_next_level:
-		current_exp -= exp_to_next_level
-		level += 1
-		exp_to_next_level = int(roundf(float(exp_to_next_level) * 1.35))
-		EventBus.level_up_requested.emit(level)
+	# Dùng real_delta để đồng hồ và thanh Chronos không bị sai lệch theo time_scale
+	var real_delta: float = delta / maxf(0.05, Engine.time_scale)
+	if not is_player_dead:
+		stage_timer += real_delta
 
-	EventBus.exp_changed.emit(current_exp, exp_to_next_level, level)
+	if is_chronos_active and not is_player_dead:
+		chronos = maxf(0.0, chronos - CHRONOS_DRAIN_PER_SEC * real_delta)
+		if chronos <= 0.0:
+			set_chronos_active(false)
+		EventBus.chronos_changed.emit(chronos, CHRONOS_MAX, is_chronos_active)
+	elif chronos < CHRONOS_MAX:
+		chronos = minf(CHRONOS_MAX, chronos + CHRONOS_RECOVER_PER_SEC * real_delta)
+		EventBus.chronos_changed.emit(chronos, CHRONOS_MAX, false)
 
 
-func apply_damage_to_player(amount: float) -> void:
-	if not is_run_active or player_stats == null or amount <= 0.0:
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("restart_stage") and not is_rewinding:
+		trigger_vhs_rewind(0.35)
+
+
+func set_chronos_active(active: bool) -> void:
+	if is_rewinding or is_player_dead:
+		active = false
+	if active and chronos <= 4.0:
+		active = false
+	if is_chronos_active == active:
 		return
 
-	player_stats.hp = maxf(0.0, player_stats.hp - amount)
-	EventBus.hp_changed.emit(player_stats.hp, player_stats.max_hp)
-	if player_stats.hp <= 0.0:
-		is_run_active = false
-		EventBus.player_died.emit()
+	is_chronos_active = active
+	if not _hitstop_active:
+		Engine.time_scale = CHRONOS_TIME_SCALE if is_chronos_active else 1.0
+	EventBus.chronos_changed.emit(chronos, CHRONOS_MAX, is_chronos_active)
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").call("set_chronos_mode", is_chronos_active)
 
 
-func heal_player(amount: float) -> void:
-	if player_stats == null or amount <= 0.0:
+func notify_hitstop(active: bool) -> void:
+	_hitstop_active = active
+	if not active and not is_rewinding:
+		Engine.time_scale = CHRONOS_TIME_SCALE if is_chronos_active else 1.0
+
+
+func on_player_killed(pos: Vector2) -> void:
+	if is_player_dead or is_rewinding:
 		return
-
-	player_stats.hp = minf(player_stats.max_hp, player_stats.hp + amount)
-	EventBus.hp_changed.emit(player_stats.hp, player_stats.max_hp)
-
-
-func spend_mp(amount: float) -> bool:
-	if player_stats == null or player_stats.mp < amount:
-		return false
-
-	player_stats.mp = maxf(0.0, player_stats.mp - amount)
-	EventBus.mp_changed.emit(player_stats.mp, player_stats.max_mp)
-	return true
+	is_player_dead = true
+	set_chronos_active(false)
+	EventBus.player_died.emit(pos)
+	# Tự động kích hoạt VHS Rewind ngay sau khoảnh khắc chết ngắn
+	await get_tree().create_timer(0.28, true, false, true).timeout
+	trigger_vhs_rewind(0.40)
 
 
-func restore_mp(amount: float) -> void:
-	if player_stats == null or amount <= 0.0:
+func trigger_vhs_rewind(duration: float = 0.40) -> void:
+	if is_rewinding:
 		return
+	is_rewinding = true
+	set_chronos_active(false)
+	Engine.time_scale = 1.0
+	EventBus.vhs_rewind_requested.emit(duration)
+	if has_node("/root/AudioManager"):
+		get_node("/root/AudioManager").call("play_sfx", &"vhs_rewind")
 
-	player_stats.mp = minf(player_stats.max_mp, player_stats.mp + amount)
-	EventBus.mp_changed.emit(player_stats.mp, player_stats.max_mp)
+	await get_tree().create_timer(duration, true, false, true).timeout
+	_reset_stage_state()
+	get_tree().change_scene_to_file(STAGES[current_stage_index])
+	is_rewinding = false
 
 
-func apply_stat_upgrade(stat_type: StringName, value: float) -> void:
-	if player_stats == null:
+func advance_to_next_stage() -> void:
+	if is_rewinding:
 		return
-
-	player_stats.apply_upgrade(stat_type, value)
-	_emit_all_stats()
-
-
-func set_paused(paused: bool) -> void:
-	get_tree().paused = paused
+	current_stage_index = (current_stage_index + 1) % STAGES.size()
+	_reset_stage_state()
+	get_tree().change_scene_to_file(STAGES[current_stage_index])
 
 
-func advance_stage(next_scene_path: String = "") -> void:
-	current_stage += 1
-	if not next_scene_path.is_empty():
-		get_tree().change_scene_to_file(next_scene_path)
+func get_current_stage_title() -> String:
+	if current_stage_index >= 0 and current_stage_index < STAGE_TITLES.size():
+		return STAGE_TITLES[current_stage_index]
+	return "STAGE %02d" % (current_stage_index + 1)
 
 
-func reset_run_and_reload(first_stage_path: String = "res://scenes/levels/stage_01.tscn") -> void:
-	start_new_run()
-	get_tree().change_scene_to_file(first_stage_path)
-
-
-func _emit_all_stats() -> void:
-	if player_stats == null:
-		return
-	EventBus.hp_changed.emit(player_stats.hp, player_stats.max_hp)
-	EventBus.mp_changed.emit(player_stats.mp, player_stats.max_mp)
-	EventBus.exp_changed.emit(current_exp, exp_to_next_level, level)
-	EventBus.stats_updated.emit(player_stats)
+func _reset_stage_state() -> void:
+	is_player_dead = false
+	is_chronos_active = false
+	_hitstop_active = false
+	Engine.time_scale = 1.0
+	chronos = CHRONOS_MAX
+	stage_timer = 0.0
+	EventBus.chronos_changed.emit(chronos, CHRONOS_MAX, false)
+	EventBus.held_item_changed.emit("", null)

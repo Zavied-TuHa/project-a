@@ -1,12 +1,11 @@
 extends Node
 
-## Autoload phát tín hiệu dùng chung giữa Player, Enemy, Stage và UI.
+## Autoload tín hiệu dùng chung chuẩn Katana ZERO (không chứa RPG/EXP).
 
-signal hp_changed(current_hp: float, max_hp: float)
-signal mp_changed(current_mp: float, max_mp: float)
-signal exp_changed(current_exp: int, exp_to_next: int, level: int)
-signal stats_updated(stats: PlayerStats)
-signal level_up_requested(new_level: int)
-signal enemy_died(enemy: Node2D, exp_reward: int, world_position: Vector2)
+signal chronos_changed(current: float, max_value: float, active: bool)
+signal held_item_changed(item_name: String, icon: Texture2D)
+signal enemy_killed(enemy: Node2D, world_position: Vector2)
 signal stage_cleared(stage_index: int)
-signal player_died
+signal player_died(cause_position: Vector2)
+signal vhs_rewind_requested(duration: float)
+signal stage_info_updated(stage_index: int, stage_title: String, remaining_enemies: int)

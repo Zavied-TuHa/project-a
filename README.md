@@ -1,43 +1,26 @@
-# Project A — MVP (2D Platforming Roguelike RPG)
+# Project A — Neo-Noir 2D Action Platformer (Katana ZERO Style)
 
-Phát triển bằng **Godot 4.8-stable Standard (GDScript)**, độ phân giải ảo **640×360** (scale nguyên x2/x3, `Nearest`), Renderer **Compatibility (OpenGL 3.3)** tối ưu 60 FPS cho phần cứng phổ thông (i5-6300HQ / 8 GB RAM / GTX 960M).
+Tựa game hành động 2D Neo-Noir nhịp độ cao phát triển trên **Godot 4.8-stable (GDScript)**, độ phân giải ảo **640×360** (`Nearest`, integer scale x2/x3), Renderer **Compatibility (OpenGL 3.3)** tối ưu 60 FPS trên GTX 960M / 8 GB RAM.
 
-## 1. Vòng lặp Gameplay MVP
-1. **Đi ải Platforming (`stage_01` ↔ `stage_02`):** Di chuyển, nhảy chuẩn Celeste (*Coyote Time*, *Jump Buffer*, *Variable Jump Height*, *Squash & Stretch*) và *Dash* có i-frame kèm bóng mờ.
-2. **Chiến đấu & Game Feel:** Đánh thường cận chiến (knockback nhẹ + hồi MP khi trúng), kỹ năng phóng sóng năng lượng tốn MP; 2 loại quái (Cận chiến có *Telegraph 0.4s* & Tầm xa tích lực *0.5s*) cùng hiệu ứng *Hitstop*, *Flash trắng*, *Screen Shake*, *Hit Spark* và *Floating Damage Text*.
-3. **Nhặt ngọc EXP & Lên cấp:** Quái chết rơi ngọc EXP tự hút và tỉ lệ rơi bình HP/MP. Khi lên cấp, game tạm dừng và mở **Vòng quay nâng chỉ số (`StatWheelUI`)** để quay ngẫu nhiên nâng cấp **HP / MP / STR / DEX**.
-4. **Qua cổng & Vòng lặp vô tận:** Dọn sạch quái mở khóa **Cổng dịch chuyển (`Portal`)** sang ải tiếp theo với hệ số quái mạnh dần. Khi HP về 0 → màn hình **Game Over** & nút **Chơi lại**.
+## 1. Cơ chế cốt lõi (Katana ZERO Standard)
+- **1-Hit-Kill & VHS Rewind:** Cả người chơi và kẻ địch thường đều hạ gục trong 1 đòn chí mạng. Khi chết, hệ thống tự động phát hiệu ứng **VHS Rewind (`0.4s`)** tua nhanh lại đầu ải tức thì (hoặc bấm `R` để chơi lại ngay).
+- **Chém Katana theo hướng chuột & Phản đạn (Bullet Deflect):** Chém 360° theo vị trí con trỏ chuột kèm *slash lunge* và vệt kiếm lưỡi liềm; chém trúng đạn địch sẽ **phản đạn bay ngược lại** giết địch với Hitstop mạnh (`0.06s`), tia lửa vàng và tiếng *"KENG!"*.
+- **Chronos (Slow-Motion):** Nhấn giữ `Chuột phải` / `Q` / `K` làm chậm thời gian toàn màn (`time_scale = 0.28`), phủ sắc xanh lạnh/tím và hạ pitch âm thanh.
+- **Di chuyển sắc bén:** Coyote Time (`0.11s`), Jump Buffer (`0.11s`), Variable Jump Height, **Wall-Slide & Wall-Jump**, và **Lăn né (Roll i-frame)** xuyên đạn & kẻ địch.
+- **Tương tác môi trường:** Đạp/chém văng cửa gỗ làm choáng địch phía sau; nhặt và ném vật thể (`E` / `Chuột giữa`) để phá thế lính khiên hoặc hạ địch từ xa.
 
 ## 2. Phím điều khiển
 | Hành động | Phím |
 | :--- | :--- |
-| Di chuyển trái / phải | `A` / `D` hoặc `←` / `→` |
-| Nhảy (nhả sớm nhảy thấp) | `Space` / `W` / `↑` / `Z` |
-| Dash (bất tử i-frame) | `Shift` / `L` / `C` |
-| Đánh thường (hồi MP khi trúng) | `J` / `X` |
-| Kỹ năng sóng năng lượng (15 MP) | `K` |
+| Di chuyển | `A` / `D` hoặc `←` / `→` |
+| Nhảy / Wall-Jump | `Space` / `W` / `↑` |
+| Lăn né (Roll i-frame) | `Shift` / `S` / `↓` |
+| Chém Katana (theo chuột) / Phản đạn | `Chuột trái` / `J` / `X` |
+| Chronos Slow-Motion | `Chuột phải` / `Q` / `K` |
+| Nhặt & Ném vật thể | `E` / `Chuột giữa` |
+| Chơi lại ải tức thì (VHS Rewind) | `R` |
 
-## 3. Cấu trúc chính
-```text
-project-a/
-├── assets/sprites/         # Trọn bộ Pixel Art Đợt 1-4 + ASSET_MANIFEST.md
-├── docs/agents/            # AGENT_WORKFLOW.md (5 agent chuyên trách)
-├── resources/              # PlayerStats, EnemyData, UpgradeEntry (.tres)
-├── scenes/
-│   ├── characters/         # player, enemy_melee, enemy_ranged, projectiles
-│   ├── interactables/      # portal
-│   ├── levels/             # stage_base.gd, stage_01.tscn, stage_02.tscn
-│   ├── pickups/            # exp_gem, hp_potion, mp_potion
-│   └── ui/                 # hud, stat_wheel_ui, game_over_ui, floating_text
-└── scripts/autoload/       # EventBus, GameManager, Juice
-```
-
-## 4. Chạy nhanh
-- Mở bằng Godot 4.8 Editor:
-  ```powershell
-  & "E:\Godot\Godot_v4.8-stable_win64.exe" --path "E:/Games/project-a" --editor
-  ```
-- Chạy trực tiếp bản MVP:
-  ```powershell
-  & "E:\Godot\Godot_v4.8-stable_win64.exe" --path "E:/Games/project-a"
-  ```
+## 3. Ba màn chơi Neo-Noir
+1. **Stage 01 — Neon Rain Corridor:** Hành lang mưa đêm, cửa gỗ phá được, Gangster & Gunner.
+2. **Stage 02 — Subway Industrial Depot:** Kho tàu ngầm nhiều tầng, tường Wall-Jump, vật ném & Shield Guard.
+3. **Stage 03 — Central Tower Rooftop:** Tầng thượng mưa lớn, combat dồn dập kết hợp Gangster, Gunner và Shield Guard.
