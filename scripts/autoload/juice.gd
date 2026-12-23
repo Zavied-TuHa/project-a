@@ -248,6 +248,9 @@ func spawn_blood_burst(world_pos: Vector2, impact_dir: Vector2, count: int = 12)
 	stw.tween_property(splat, "frame", 7, 0.24)
 	stw.tween_callback(splat.queue_free)
 
+	# Katana ZERO Kill Slash Line (kz_ref_03): vệt cắt chéo dài neon hồng-trắng xuyên qua địch!
+	spawn_kill_slash_line(world_pos, dir_norm)
+
 	for i in range(count):
 		var drop := ColorRect.new()
 		var sz: float = randf_range(2.0, 4.0)
@@ -267,6 +270,38 @@ func spawn_blood_burst(world_pos: Vector2, impact_dir: Vector2, count: int = 12)
 		tween.tween_property(drop, "global_position", target_pos, randf_range(0.14, 0.26))\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_property(drop, "size", Vector2(sz * 1.45, maxf(1.5, sz * 0.55)), 0.06)
+
+
+func spawn_kill_slash_line(world_pos: Vector2, slash_dir: Vector2) -> void:
+	var root: Node = get_tree().current_scene
+	if root == null:
+		return
+	var dir_n: Vector2 = slash_dir.normalized() if slash_dir.length() > 0.1 else Vector2.RIGHT
+	var outer := Line2D.new()
+	outer.width = 5.5
+	outer.default_color = Color(1.0, 0.16, 0.52, 0.92)
+	outer.z_index = 46
+	outer.points = PackedVector2Array([world_pos - dir_n * 76.0, world_pos + dir_n * 92.0])
+	root.add_child(outer)
+
+	var core := Line2D.new()
+	core.width = 2.0
+	core.default_color = Color(1.0, 0.96, 0.98, 1.0)
+	core.z_index = 47
+	core.points = PackedVector2Array([world_pos - dir_n * 72.0, world_pos + dir_n * 88.0])
+	root.add_child(core)
+
+	var tw1: Tween = outer.create_tween()
+	tw1.set_parallel(true)
+	tw1.tween_property(outer, "width", 0.5, 0.16)
+	tw1.tween_property(outer, "modulate:a", 0.0, 0.16)
+	tw1.chain().tween_callback(outer.queue_free)
+
+	var tw2: Tween = core.create_tween()
+	tw2.set_parallel(true)
+	tw2.tween_property(core, "width", 0.2, 0.13)
+	tw2.tween_property(core, "modulate:a", 0.0, 0.13)
+	tw2.chain().tween_callback(core.queue_free)
 
 
 func spawn_debris_burst(world_pos: Vector2, impact_dir: Vector2, color: Color, count: int = 8) -> void:

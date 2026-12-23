@@ -32,6 +32,7 @@ func _capture_all() -> void:
 				var j: Node = s.get_node("/root/Juice")
 				j.call("spawn_arc_slash", Vector2(592, 296), Vector2.RIGHT, false)
 				j.call("spawn_deflect_shockwave", Vector2(616, 294))
+				j.call("spawn_kill_slash_line", Vector2(612, 294), Vector2(1.0, -0.35))
 	)
 
 	# 4. Stage 02 - Subway Depot (bệ thép có trụ đỡ + thùng nổ)

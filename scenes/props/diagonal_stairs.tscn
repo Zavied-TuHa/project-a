@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/props/diagonal_stairs.gd" id="1_ds"]
+
+[node name="DiagonalStairs" type="StaticBody2D"]
+z_index = 2
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_ds")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(0, 0, 64, -64, 64, -58, 0, 6)
+one_way_collision = true
+one_way_collision_margin = 6.0

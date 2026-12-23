@@ -22,6 +22,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/cc_barrier.png" id="20_bar"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/int_vending.png" id="21_vend"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/int_desk.png" id="22_desk"]
+[ext_resource type="PackedScene" path="res://scenes/props/diagonal_stairs.tscn" id="23_st"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -41,7 +42,7 @@ floor_y = 320.0
 environment = SubResource("Environment_noir")
 
 [node name="CanvasModulate" type="CanvasModulate" parent="."]
-color = Color(0.56, 0.56, 0.72, 1)
+color = Color(0.84, 0.85, 0.94, 1)
 
 [node name="ParallaxSky" type="Parallax2D" parent="."]
 z_index = -30
@@ -104,6 +105,9 @@ texture = ExtResource("19_dump")
 z_index = -2
 position = Vector2(1070, 296)
 texture = ExtResource("20_bar")
+
+[node name="StairsRoom2" parent="Props" instance=ExtResource("23_st")]
+position = Vector2(448, 320)
 
 [node name="BannerSushi" type="Sprite2D" parent="Props"]
 z_index = 2

@@ -13,6 +13,9 @@ resource_local_to_scene = true
 shader = ExtResource("3_hf")
 shader_parameter/flash_amount = 0.0
 shader_parameter/flash_color = Color(1, 1, 1, 1)
+shader_parameter/outline_amount = 0.68
+shader_parameter/outline_color = Color(0.45, 0.96, 1, 0.9)
+shader_parameter/brightness_boost = 1.18
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_slash"]
 size = Vector2(36, 30)
@@ -58,6 +61,8 @@ _data = {
 z_index = 12
 collision_layer = 2
 collision_mask = 1
+floor_max_angle = 0.92
+floor_snap_length = 8.0
 script = ExtResource("1_player")
 
 [node name="ScarfLine" type="Line2D" parent="."]

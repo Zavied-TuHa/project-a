@@ -1,22 +1,33 @@
 extends CanvasLayer
 
-## HUD tối giản chuẩn Katana ZERO: Thanh Chronos, đồng hồ ải, số mục tiêu, vật đang cầm & Tâm ngắm Neo-Noir.
+## HUD chuẩn Katana ZERO (kz_ref_04):
+## 1 thanh khung kim loại mỏng sát mép trên cùng: Pin Chronos chia 10 vạch cyan, đồng hồ cát giữa,
+## 2 ô viền neon hồng (Katana + Vật ném) góc phải, không dòng chữ hướng dẫn che đáy màn hình.
 
-@onready var chronos_bar: ProgressBar = $Root/TopLeft/ChronosBar
-@onready var timer_label: Label = $Root/TopCenter/TimerLabel
-@onready var stage_label: Label = $Root/TopCenter/StageLabel
-@onready var target_label: Label = $Root/TopRight/TargetLabel
-@onready var item_slot: Panel = $Root/TopRight/ItemSlot
-@onready var item_icon: TextureRect = $Root/TopRight/ItemSlot/ItemIcon
-@onready var item_label: Label = $Root/TopRight/ItemLabel
+const BATTERY_SEGMENTS: int = 10
+
+@onready var battery_cells: HBoxContainer = $Root/TopBar/BatteryFrame/BatteryCells
+@onready var timer_label: Label = $Root/TopBar/TimerLabel
+@onready var stage_label: Label = $Root/TopBar/StageLabel
+@onready var target_label: Label = $Root/TopBar/TargetLabel
+@onready var item_slot: Panel = $Root/TopBar/ItemSlot
+@onready var item_icon: TextureRect = $Root/TopBar/ItemSlot/ItemIcon
 @onready var go_edge_indicator: Label = $Root/GoEdgeIndicator
 @onready var crosshair: Sprite2D = $Crosshair
 
+var _cells: Array[ColorRect] = []
 var _stage_cleared: bool = false
 var _go_blink_time: float = 0.0
 
 
 func _ready() -> void:
+	for i in range(BATTERY_SEGMENTS):
+		var c := ColorRect.new()
+		c.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		c.color = Color("#00f0ff")
+		battery_cells.add_child(c)
+		_cells.append(c)
+
 	EventBus.chronos_changed.connect(_on_chronos_changed)
 	EventBus.held_item_changed.connect(_on_held_item_changed)
 	EventBus.stage_info_updated.connect(_on_stage_info_updated)
@@ -37,7 +48,7 @@ func _process(delta: float) -> void:
 	var t: float = GameManager.stage_timer
 	var mins: int = int(t / 60.0)
 	var secs: float = fmod(t, 60.0)
-	timer_label.text = "%02d:%05.2f" % [mins, secs]
+	timer_label.text = "⏳ %02d:%05.2f" % [mins, secs]
 
 	if crosshair != null:
 		crosshair.position = get_viewport().get_mouse_position()
@@ -74,15 +85,18 @@ func _is_bullet_near_player() -> bool:
 
 
 func _on_chronos_changed(current: float, max_val: float, active: bool) -> void:
-	chronos_bar.max_value = maxf(1.0, max_val)
-	chronos_bar.value = current
-	chronos_bar.modulate = Color(0.55, 1.0, 1.0, 1.0) if active else Color.WHITE
+	var ratio: float = clampf(current / maxf(1.0, max_val), 0.0, 1.0)
+	var lit_count: int = int(ceilf(ratio * float(BATTERY_SEGMENTS)))
+	for i in range(_cells.size()):
+		if i < lit_count:
+			_cells[i].color = Color("#7ef9ff") if active else Color("#00f0ff")
+		else:
+			_cells[i].color = Color(0.10, 0.14, 0.22, 0.6)
 
 
-func _on_held_item_changed(item_name: String, icon: Texture2D) -> void:
+func _on_held_item_changed(_item_name: String, icon: Texture2D) -> void:
 	item_icon.texture = icon
-	item_label.text = item_name.to_upper() if not item_name.is_empty() else "EMPTY"
-	item_slot.modulate = Color.WHITE if icon != null else Color(0.6, 0.6, 0.7, 0.55)
+	item_slot.modulate = Color.WHITE if icon != null else Color(0.55, 0.48, 0.62, 0.55)
 
 
 func _on_stage_info_updated(_stage_index: int, stage_title: String, remaining_enemies: int) -> void:

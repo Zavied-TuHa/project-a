@@ -21,6 +21,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="19_ba"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/cc_barrier.png" id="20_bar"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/cc_dumpster.png" id="21_dump"]
+[ext_resource type="PackedScene" path="res://scenes/props/diagonal_stairs.tscn" id="22_st"]
+[ext_resource type="PackedScene" path="res://scenes/props/laser_switch.tscn" id="23_sw"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -40,7 +42,7 @@ floor_y = 320.0
 environment = SubResource("Environment_noir")
 
 [node name="CanvasModulate" type="CanvasModulate" parent="."]
-color = Color(0.52, 0.54, 0.7, 1)
+color = Color(0.82, 0.84, 0.92, 1)
 
 [node name="ParallaxSky" type="Parallax2D" parent="."]
 z_index = -30
@@ -129,13 +131,29 @@ offset_bottom = 323.0
 [node name="Laser1" parent="Props" instance=ExtResource("17_lt")]
 position = Vector2(240, 320)
 start_offset = 0.0
+switch_group = "sec_a"
+
+[node name="Switch1" parent="Props" instance=ExtResource("23_sw")]
+position = Vector2(196, 320)
+switch_group = "sec_a"
 
 [node name="Door1" parent="Props" instance=ExtResource("9_door")]
 position = Vector2(440, 320)
 
+[node name="StairsRoom2" parent="Props" instance=ExtResource("22_st")]
+position = Vector2(480, 320)
+
+[node name="StairsTier2" parent="Props" instance=ExtResource("22_st")]
+position = Vector2(672, 256)
+
 [node name="Laser2" parent="Props" instance=ExtResource("17_lt")]
 position = Vector2(620, 320)
 start_offset = 1.2
+switch_group = "sec_b"
+
+[node name="Switch2" parent="Props" instance=ExtResource("23_sw")]
+position = Vector2(568, 320)
+switch_group = "sec_b"
 
 [node name="Barrel1" parent="Props" instance=ExtResource("16_bar")]
 position = Vector2(745, 320)

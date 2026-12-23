@@ -58,6 +58,7 @@ script = ExtResource("1_eg")
 [node name="FlipRoot" type="Node2D" parent="."]
 
 [node name="Sprite2D" type="Sprite2D" parent="FlipRoot"]
+modulate = Color(0.86, 0.82, 0.88, 1)
 material = SubResource("ShaderMaterial_hf")
 position = Vector2(0, -32)
 texture = ExtResource("2_tex")

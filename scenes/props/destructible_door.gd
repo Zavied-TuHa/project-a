@@ -6,6 +6,7 @@ extends StaticBody2D
 @onready var shape: CollisionShape2D = $CollisionShape2D
 @onready var occluder: LightOccluder2D = $LightOccluder2D
 @onready var splinters: CPUParticles2D = $Splinters
+@onready var cyan_glow: Line2D = $CyanGlow
 
 var _broken: bool = false
 
@@ -24,6 +25,8 @@ func kick_open(direction: Vector2) -> void:
 	sprite.frame = 1
 	shape.set_deferred("disabled", true)
 	occluder.visible = false
+	if cyan_glow != null:
+		cyan_glow.visible = false
 
 	splinters.direction = Vector2(push_dir.x, -0.35).normalized()
 	splinters.emitting = true

@@ -3,24 +3,26 @@
 [ext_resource type="Script" path="res://scenes/ui/hud.gd" id="1_hud"]
 [ext_resource type="Texture2D" path="res://assets/sprites/ui/crosshair.png" id="2_ch"]
 
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cbg"]
-bg_color = Color(0.0509804, 0.0392157, 0.101961, 0.88)
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_topbar"]
+bg_color = Color(0.055, 0.05, 0.095, 0.92)
+border_width_bottom = 1
+border_color = Color(0.62, 0.72, 0.88, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_batt"]
+bg_color = Color(0.03, 0.04, 0.08, 0.95)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(0, 0.941176, 1, 0.7)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_cfill"]
-bg_color = Color(0, 0.941176, 1, 1)
+border_color = Color(0, 0.941176, 1, 0.9)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slot"]
-bg_color = Color(0.0509804, 0.0392157, 0.101961, 0.88)
+bg_color = Color(0.045, 0.035, 0.09, 0.94)
 border_width_left = 1
 border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
-border_color = Color(1, 0.164706, 0.521569, 0.85)
+border_color = Color(1, 0.164706, 0.521569, 0.95)
 
 [node name="HUD" type="CanvasLayer"]
 layer = 20
@@ -35,88 +37,102 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 
-[node name="TopLeft" type="VBoxContainer" parent="Root"]
+[node name="TopBar" type="Panel" parent="Root"]
 layout_mode = 0
-offset_left = 10.0
-offset_top = 8.0
-offset_right = 148.0
-offset_bottom = 36.0
+offset_right = 640.0
+offset_bottom = 24.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_topbar")
+
+[node name="BatteryFrame" type="Panel" parent="Root/TopBar"]
+layout_mode = 0
+offset_left = 8.0
+offset_top = 5.0
+offset_right = 116.0
+offset_bottom = 19.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_batt")
+
+[node name="BatteryCells" type="HBoxContainer" parent="Root/TopBar/BatteryFrame"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 3.0
+offset_top = 2.0
+offset_right = -3.0
+offset_bottom = -2.0
 theme_override_constants/separation = 2
 
-[node name="ChronosLabel" type="Label" parent="Root/TopLeft"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0, 0.941176, 1, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 7
-text = "CHRONOS [RMB / Q]"
-
-[node name="ChronosBar" type="ProgressBar" parent="Root/TopLeft"]
-custom_minimum_size = Vector2(126, 8)
-layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_cbg")
-theme_override_styles/fill = SubResource("StyleBoxFlat_cfill")
-value = 100.0
-show_percentage = false
-
-[node name="TopCenter" type="VBoxContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -110.0
+[node name="ChronosTag" type="Label" parent="Root/TopBar"]
+layout_mode = 0
+offset_left = 120.0
 offset_top = 6.0
-offset_right = 110.0
-offset_bottom = 36.0
-grow_horizontal = 2
-theme_override_constants/separation = 1
+offset_right = 176.0
+offset_bottom = 19.0
+theme_override_colors/font_color = Color(0, 0.941176, 1, 0.9)
+theme_override_font_sizes/font_size = 7
+text = "CHRONOS"
 
-[node name="TimerLabel" type="Label" parent="Root/TopCenter"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.956863, 0.964706, 1, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 10
-text = "00:00.00"
+[node name="TimerLabel" type="Label" parent="Root/TopBar"]
+layout_mode = 0
+offset_left = 230.0
+offset_top = 2.0
+offset_right = 410.0
+offset_bottom = 14.0
+theme_override_colors/font_color = Color(0.96, 0.97, 1, 1)
+theme_override_font_sizes/font_size = 9
+text = "⏳ 00:00.00"
 horizontal_alignment = 1
 
-[node name="StageLabel" type="Label" parent="Root/TopCenter"]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.745098, 0.0431373, 0.9)
-theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 7
-text = "01 // NEON RAIN CORRIDOR"
+[node name="StageLabel" type="Label" parent="Root/TopBar"]
+layout_mode = 0
+offset_left = 220.0
+offset_top = 13.0
+offset_right = 420.0
+offset_bottom = 23.0
+theme_override_colors/font_color = Color(1, 0.745098, 0.0431373, 0.92)
+theme_override_font_sizes/font_size = 6
+text = "01 // RAIN ALLEY"
 horizontal_alignment = 1
 
-[node name="TopRight" type="VBoxContainer" parent="Root"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -115.0
+[node name="TargetLabel" type="Label" parent="Root/TopBar"]
+layout_mode = 0
+offset_left = 472.0
 offset_top = 6.0
-offset_right = -10.0
-offset_bottom = 52.0
-grow_horizontal = 0
-theme_override_constants/separation = 3
-
-[node name="TargetLabel" type="Label" parent="Root/TopRight"]
-layout_mode = 2
+offset_right = 576.0
+offset_bottom = 19.0
 theme_override_colors/font_color = Color(1, 0.164706, 0.521569, 1)
-theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
-theme_override_constants/outline_size = 2
 theme_override_font_sizes/font_size = 8
 text = "TARGETS: 0"
 horizontal_alignment = 2
 
-[node name="ItemSlot" type="Panel" parent="Root/TopRight"]
-custom_minimum_size = Vector2(22, 22)
-layout_mode = 2
-size_flags_horizontal = 8
+[node name="KatanaSlot" type="Panel" parent="Root/TopBar"]
+layout_mode = 0
+offset_left = 584.0
+offset_top = 3.0
+offset_right = 604.0
+offset_bottom = 21.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
 
-[node name="ItemIcon" type="TextureRect" parent="Root/TopRight/ItemSlot"]
+[node name="KatanaGlyph" type="Label" parent="Root/TopBar/KatanaSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+theme_override_colors/font_color = Color(0, 0.941176, 1, 1)
+theme_override_font_sizes/font_size = 10
+text = "⚔"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ItemSlot" type="Panel" parent="Root/TopBar"]
+layout_mode = 0
+offset_left = 610.0
+offset_top = 3.0
+offset_right = 630.0
+offset_bottom = 21.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_slot")
+
+[node name="ItemIcon" type="TextureRect" parent="Root/TopBar/ItemSlot"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -124,31 +140,6 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 stretch_mode = 5
-
-[node name="ItemLabel" type="Label" parent="Root/TopRight"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.78, 0.84, 0.96, 0.85)
-theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 6
-text = "EMPTY"
-horizontal_alignment = 2
-
-[node name="ControlsHint" type="Label" parent="Root"]
-layout_mode = 1
-anchors_preset = 2
-anchor_top = 1.0
-anchor_bottom = 1.0
-offset_left = 8.0
-offset_top = -16.0
-offset_right = 460.0
-offset_bottom = -4.0
-grow_vertical = 0
-theme_override_colors/font_color = Color(0.72, 0.82, 0.96, 0.72)
-theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 0.9)
-theme_override_constants/outline_size = 2
-theme_override_font_sizes/font_size = 6
-text = "[A/D] Run  [Space] Jump/Wall-Jump  [S+Space] Drop  [Shift] Roll  [LMB/J] Slash/Deflect  [RMB/Q] Chronos  [E] Throw  [R] Rewind"
 
 [node name="GoEdgeIndicator" type="Label" parent="Root"]
 visible = false

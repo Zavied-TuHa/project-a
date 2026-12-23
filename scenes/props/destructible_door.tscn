@@ -20,6 +20,13 @@ position = Vector2(0, -24)
 texture = ExtResource("2_tex")
 hframes = 2
 
+[node name="CyanGlow" type="Line2D" parent="."]
+z_index = 1
+points = PackedVector2Array(-6, -47, 6, -47, 6, 0, -6, 0)
+closed = true
+width = 1.5
+default_color = Color(0, 0.941176, 1, 0.92)
+
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
 position = Vector2(0, -23)
 shape = SubResource("RectangleShape2D_door")
