@@ -18,6 +18,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_1.png" id="16_cb1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="17_ba"]
 [ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="18_ab"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/cc_dumpster.png" id="19_dump"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/cc_barrier.png" id="20_bar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_vending.png" id="21_vend"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_desk.png" id="22_desk"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -77,9 +81,29 @@ tile_set = ExtResource("2_ts")
 [node name="Props" type="Node2D" parent="."]
 
 [node name="ControlBox1" type="Sprite2D" parent="Props"]
-z_index = 2
+z_index = -2
 position = Vector2(140, 304)
 texture = ExtResource("16_cb1")
+
+[node name="IndoorDesk" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(228, 304)
+texture = ExtResource("22_desk")
+
+[node name="IndoorVending" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(368, 296)
+texture = ExtResource("21_vend")
+
+[node name="StreetDumpster" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(680, 288)
+texture = ExtResource("19_dump")
+
+[node name="StreetBarrier" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(1070, 296)
+texture = ExtResource("20_bar")
 
 [node name="BannerSushi" type="Sprite2D" parent="Props"]
 z_index = 2

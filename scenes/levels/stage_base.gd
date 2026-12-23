@@ -7,6 +7,7 @@ extends Node2D
 
 const HUD_SCENE: PackedScene = preload("res://scenes/ui/hud.tscn")
 const VHS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/vhs_overlay.tscn")
+const PAUSE_MENU_SCENE: PackedScene = preload("res://scenes/ui/pause_menu.tscn")
 const RUN_SUMMARY_SCENE: PackedScene = preload("res://scenes/ui/run_summary_ui.tscn")
 const SPINNER_TEX: Texture2D = preload("res://assets/sprites/props/police_spinner.png")
 const REWIND_MAX_SNAPSHOTS: int = 30
@@ -44,6 +45,7 @@ func _ready() -> void:
 	GameManager.current_stage_index = stage_index
 	add_child(HUD_SCENE.instantiate())
 	add_child(VHS_OVERLAY_SCENE.instantiate())
+	add_child(PAUSE_MENU_SCENE.instantiate())
 	add_child(RUN_SUMMARY_SCENE.instantiate())
 	EventBus.enemy_killed.connect(_on_enemy_killed)
 	EventBus.vhs_rewind_requested.connect(_on_vhs_rewind_requested)
@@ -91,29 +93,29 @@ func _build_modular_tilemap() -> void:
 			_paint_rect(wall_deco_layer, 1, 17, 24, 3, Vector2i(5, 0))
 			_paint_rect(wall_deco_layer, 4, 13, 4, 3, Vector2i(0, 1))
 			_paint_rect(solid_tile_layer, 1, 10, 24, 1, Vector2i(4, 1))
-			_paint_rect(solid_tile_layer, 26, 1, 1, 16, Vector2i(2, 0)) # Vách trên Door 1
+			_paint_door_wall(26)
 			_paint_rect(wall_deco_layer, 27, 19, 25, 1, Vector2i(1, 1))
-			_paint_rect(solid_tile_layer, 32, 16, 12, 1, Vector2i(3, 0)) # Bệ tầng 1 (cao 64px <= 69px!)
+			_paint_supported_platform(32, 16, 12, Vector2i(3, 0), false)
 			_paint_rect(solid_tile_layer, 35, 20, 6, 1, Vector2i(2, 1))
-			_paint_rect(solid_tile_layer, 53, 1, 1, 16, Vector2i(2, 0)) # Vách trên Door 2
+			_paint_door_wall(53)
 			_paint_rect(wall_deco_layer, 54, 19, 25, 1, Vector2i(1, 1))
-			_paint_rect(solid_tile_layer, 60, 16, 12, 1, Vector2i(3, 0)) # Bệ tầng 1 (64px)
+			_paint_supported_platform(60, 16, 12, Vector2i(3, 0), false)
 			_paint_rect(solid_tile_layer, 63, 20, 8, 1, Vector2i(2, 1))
 		1:
 			# STAGE 02 (1600px — 4 phòng): 02 // SUBWAY DEPOT
 			_paint_rect(wall_deco_layer, 1, 10, 24, 10, Vector2i(5, 1))
 			_paint_rect(solid_tile_layer, 1, 9, 24, 1, Vector2i(4, 1))
-			_paint_rect(solid_tile_layer, 25, 1, 1, 16, Vector2i(2, 0))
+			_paint_door_wall(25)
 			_paint_rect(wall_deco_layer, 26, 12, 26, 8, Vector2i(5, 1))
-			_paint_rect(solid_tile_layer, 30, 16, 14, 1, Vector2i(3, 0)) # Tầng 1 (64px)
+			_paint_supported_platform(30, 16, 14, Vector2i(3, 0), true)
 			_paint_rect(solid_tile_layer, 35, 20, 6, 1, Vector2i(2, 1))
-			_paint_rect(solid_tile_layer, 52, 1, 1, 16, Vector2i(2, 0))
+			_paint_door_wall(52)
 			_paint_rect(wall_deco_layer, 53, 11, 24, 9, Vector2i(5, 1))
-			_paint_rect(solid_tile_layer, 56, 16, 9, 1, Vector2i(3, 0))  # Tầng 1 (64px)
-			_paint_rect(solid_tile_layer, 64, 12, 10, 1, Vector2i(3, 1)) # Tầng 2 (+64px từ tầng 1!)
-			_paint_rect(solid_tile_layer, 77, 1, 1, 16, Vector2i(2, 0))
+			_paint_supported_platform(56, 16, 9, Vector2i(3, 0), true)
+			_paint_supported_platform(64, 12, 10, Vector2i(3, 1), true)
+			_paint_door_wall(77)
 			_paint_rect(wall_deco_layer, 78, 12, 21, 8, Vector2i(5, 1))
-			_paint_rect(solid_tile_layer, 82, 16, 11, 1, Vector2i(3, 1)) # Tầng 1 (64px)
+			_paint_supported_platform(82, 16, 11, Vector2i(3, 1), true)
 			_paint_rect(solid_tile_layer, 85, 20, 8, 1, Vector2i(2, 1))
 		2:
 			# STAGE 03 (1600px — 4 phòng): 03 // NEON HOTEL
@@ -121,50 +123,66 @@ func _build_modular_tilemap() -> void:
 			_paint_rect(wall_deco_layer, 1, 17, 24, 3, Vector2i(5, 0))
 			_paint_rect(wall_deco_layer, 5, 13, 4, 3, Vector2i(0, 1))
 			_paint_rect(solid_tile_layer, 1, 10, 24, 1, Vector2i(4, 1))
-			_paint_rect(solid_tile_layer, 25, 1, 1, 16, Vector2i(2, 0))
+			_paint_door_wall(25)
 			_paint_rect(wall_deco_layer, 26, 12, 26, 8, Vector2i(4, 0))
-			_paint_rect(solid_tile_layer, 31, 16, 15, 1, Vector2i(3, 0)) # Tầng 1 (64px)
+			_paint_supported_platform(31, 16, 15, Vector2i(3, 0), false)
 			_paint_rect(solid_tile_layer, 36, 20, 8, 1, Vector2i(2, 1))
-			_paint_rect(solid_tile_layer, 52, 1, 1, 16, Vector2i(2, 0))
+			_paint_door_wall(52)
 			_paint_rect(wall_deco_layer, 53, 11, 24, 9, Vector2i(4, 0))
-			_paint_rect(solid_tile_layer, 58, 16, 12, 1, Vector2i(3, 0)) # Tầng 1 (64px)
-			_paint_rect(solid_tile_layer, 77, 1, 1, 16, Vector2i(2, 0))
+			_paint_supported_platform(58, 16, 12, Vector2i(3, 0), false)
+			_paint_door_wall(77)
 			_paint_rect(wall_deco_layer, 78, 19, 21, 1, Vector2i(1, 1))
-			_paint_rect(solid_tile_layer, 83, 16, 11, 1, Vector2i(3, 1)) # Tầng 1 (64px)
+			_paint_supported_platform(83, 16, 11, Vector2i(3, 1), false)
 			_paint_rect(solid_tile_layer, 84, 20, 8, 1, Vector2i(2, 1))
 		3:
 			# STAGE 04 (1920px — 4 khu công nghiệp + LaserTrap + Barrel): 04 // FACTORY SKYLINE
 			_paint_rect(wall_deco_layer, 1, 11, 26, 9, Vector2i(5, 1))
 			_paint_rect(solid_tile_layer, 1, 10, 26, 1, Vector2i(4, 1))
-			_paint_rect(solid_tile_layer, 27, 1, 1, 16, Vector2i(2, 0))
+			_paint_door_wall(27)
 			_paint_rect(wall_deco_layer, 28, 12, 29, 8, Vector2i(5, 1))
-			_paint_rect(solid_tile_layer, 34, 16, 12, 1, Vector2i(3, 0)) # Tầng 1 (64px)
-			_paint_rect(solid_tile_layer, 46, 12, 9, 1, Vector2i(3, 1))  # Tầng 2 (+64px)
+			_paint_supported_platform(34, 16, 12, Vector2i(3, 0), true)
+			_paint_supported_platform(46, 12, 9, Vector2i(3, 1), true)
 			_paint_rect(solid_tile_layer, 38, 20, 8, 1, Vector2i(2, 1))
-			_paint_rect(solid_tile_layer, 57, 1, 1, 16, Vector2i(2, 0))
+			_paint_door_wall(57)
 			_paint_rect(wall_deco_layer, 58, 11, 31, 9, Vector2i(5, 1))
-			_paint_rect(solid_tile_layer, 64, 16, 18, 1, Vector2i(3, 0)) # Cầu thép dài tầng 1 (64px)
-			_paint_rect(solid_tile_layer, 89, 1, 1, 16, Vector2i(2, 0))
+			_paint_supported_platform(64, 16, 18, Vector2i(3, 0), true)
+			_paint_door_wall(89)
 			_paint_rect(wall_deco_layer, 90, 19, 29, 1, Vector2i(1, 1))
-			_paint_rect(solid_tile_layer, 96, 16, 14, 1, Vector2i(3, 1)) # Tầng 1 (64px)
+			_paint_supported_platform(96, 16, 14, Vector2i(3, 1), true)
 			_paint_rect(solid_tile_layer, 102, 20, 10, 1, Vector2i(2, 1))
 		4:
 			# STAGE 05 (1920px — Tầng thượng tháp trung tâm + Mini-Boss Elite): 05 // TOWER PENTHOUSE
 			_paint_rect(wall_deco_layer, 1, 11, 26, 6, Vector2i(4, 0))
 			_paint_rect(wall_deco_layer, 1, 17, 26, 3, Vector2i(5, 0))
 			_paint_rect(solid_tile_layer, 1, 10, 26, 1, Vector2i(4, 1))
-			_paint_rect(solid_tile_layer, 27, 1, 1, 16, Vector2i(2, 0))
+			_paint_door_wall(27)
 			_paint_rect(wall_deco_layer, 28, 12, 29, 8, Vector2i(4, 0))
-			_paint_rect(solid_tile_layer, 34, 16, 16, 1, Vector2i(3, 0)) # Tầng 1 (64px)
-			_paint_rect(solid_tile_layer, 57, 1, 1, 16, Vector2i(2, 0))
+			_paint_supported_platform(34, 16, 16, Vector2i(3, 0), false)
+			_paint_door_wall(57)
 			_paint_rect(wall_deco_layer, 58, 11, 31, 9, Vector2i(4, 0))
-			_paint_rect(solid_tile_layer, 64, 16, 12, 1, Vector2i(3, 0)) # Tầng 1 (64px)
-			_paint_rect(solid_tile_layer, 76, 12, 10, 1, Vector2i(3, 1)) # Tầng 2 (+64px)
-			_paint_rect(solid_tile_layer, 89, 1, 1, 16, Vector2i(2, 0))
-			# Sân đáp trực thăng Penthouse (Helipad Duel Arena)
+			_paint_supported_platform(64, 16, 12, Vector2i(3, 0), false)
+			_paint_supported_platform(76, 12, 10, Vector2i(3, 1), false)
+			_paint_door_wall(89)
 			_paint_rect(wall_deco_layer, 90, 19, 29, 1, Vector2i(1, 1))
-			_paint_rect(solid_tile_layer, 95, 16, 12, 1, Vector2i(3, 1)) # Tầng 1 (64px)
+			_paint_supported_platform(95, 16, 12, Vector2i(3, 1), true)
 			_paint_rect(solid_tile_layer, 96, 20, 16, 1, Vector2i(2, 1))
+
+
+func _paint_door_wall(wall_x: int) -> void:
+	# Tường chắn LOS kín phía trên cửa gỗ + dầm thép ngang khung cửa
+	_paint_rect(solid_tile_layer, wall_x, 1, 1, 16, Vector2i(2, 0))
+	wall_deco_layer.set_cell(Vector2i(wall_x, 16), 0, Vector2i(4, 2))
+
+
+func _paint_supported_platform(x0: int, y: int, width: int, atlas_coords: Vector2i, use_truss: bool) -> void:
+	# Bệ 1 chiều luôn có trụ đỡ thép / cột chống nối xuống sàn (không bao giờ lơ lửng!)
+	_paint_rect(solid_tile_layer, x0, y, width, 1, atlas_coords)
+	var left_col: int = x0 + 1
+	var right_col: int = x0 + width - 2
+	for col_x in [left_col, right_col]:
+		wall_deco_layer.set_cell(Vector2i(col_x, y + 1), 0, Vector2i(0, 2))
+		for cy in range(y + 2, 20):
+			wall_deco_layer.set_cell(Vector2i(col_x, cy), 0, Vector2i(2, 2) if use_truss else Vector2i(1, 2))
 
 
 func _paint_rect(layer: TileMapLayer, x0: int, y0: int, w: int, h: int, atlas_coords: Vector2i) -> void:

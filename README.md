@@ -26,6 +26,14 @@
 | Giữ `Chuột phải / Q / K` | Chronos Slow-Motion (`0.28x` + Low-Pass Filter) |
 | `E / Chuột giữa` | Nhặt & Ném chai/dao |
 | `R` | VHS Rewind tức thì |
+| `ESC / P` | Mở / đóng Menu Tạm dừng (Pause Menu) |
+
+## Ảnh chụp Gameplay & Quảng bá (`docs/screenshots/`)
+- `01_main_menu.png` — Màn hình chính VHS Neo-Noir (Chọn màn 01–05, Controls, Quit)
+- `02_stage01_rain_alley.png` → `06_stage05_penthouse_boss.png` — Toàn bộ 5 màn chơi (`1280–1920px`)
+- `07_pause_menu.png` — Menu Tạm dừng (`|| PAUSED // TAPE HOLD`)
+- `08_katana_slash_action.png` — Pha chém Katana & phản đạn (PVFX Foundry)
+- `promo_showcase.png` — Ảnh ghép quảng bá 2×2 tổng hợp từ gameplay thật
 
 ## Kiểm thử tự động
 - Kiểm tra sprite đa frame: `powershell -ExecutionPolicy Bypass -File tools/validate_sprites.ps1`

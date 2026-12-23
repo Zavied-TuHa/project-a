@@ -37,7 +37,20 @@ func _init() -> void:
 func _run_all_checks() -> void:
 	var failures: int = 0
 
-	# 1. Verify SpriteFrames resources
+	# 1. Verify MainMenu, PauseMenu & SpriteFrames resources
+	for ui_path in ["res://scenes/ui/main_menu.tscn", "res://scenes/ui/pause_menu.tscn"]:
+		var ui_p: PackedScene = load(ui_path) as PackedScene
+		if ui_p == null:
+			printerr("[QA FAIL] Cannot load UI scene: ", ui_path)
+			failures += 1
+		else:
+			var ui_inst: Node = ui_p.instantiate()
+			root.add_child(ui_inst)
+			await process_frame
+			print("[QA OK] UI scene instantiated cleanly: ", ui_path.get_file())
+			ui_inst.queue_free()
+			await process_frame
+
 	for sf_path in SPRITE_FRAMES:
 		var res: Resource = load(sf_path)
 		if not (res is SpriteFrames):

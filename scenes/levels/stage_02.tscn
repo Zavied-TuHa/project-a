@@ -19,6 +19,8 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_1.png" id="17_cb1"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/control_box_2.png" id="18_cb2"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="19_ba"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/cc_barrier.png" id="20_bar"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/cc_dumpster.png" id="21_dump"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -78,9 +80,19 @@ tile_set = ExtResource("2_ts")
 [node name="Props" type="Node2D" parent="."]
 
 [node name="ControlBox1" type="Sprite2D" parent="Props"]
-z_index = 2
+z_index = -2
 position = Vector2(118, 304)
 texture = ExtResource("17_cb1")
+
+[node name="DepotBarrier1" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(560, 296)
+texture = ExtResource("20_bar")
+
+[node name="DepotDumpster" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(1135, 288)
+texture = ExtResource("21_dump")
 
 [node name="ControlBox2" type="Sprite2D" parent="Props"]
 z_index = 2

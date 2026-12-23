@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/levels/stage_base.gd" id="1_sb"]
 [ext_resource type="TileSet" path="res://resources/tilesets/neon_noir_tileset.tres" id="2_ts"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_sky.png" id="3_sky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_city.png" id="4_city"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_mist.png" id="5_mist"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_back.png" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_mid.png" id="4_city"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_fore.png" id="5_mist"]
 [ext_resource type="PackedScene" path="res://scenes/props/fluorescent_light.tscn" id="6_fl"]
 [ext_resource type="PackedScene" path="res://scenes/props/neon_sign.tscn" id="7_ns"]
 [ext_resource type="PackedScene" path="res://scenes/props/rain_puddle.tscn" id="8_pud"]
@@ -21,6 +21,9 @@
 [ext_resource type="PackedScene" path="res://scenes/props/breakable_glass.tscn" id="19_gl"]
 [ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="20_ab"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="21_ba"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_sofa.png" id="22_sofa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_desk.png" id="23_desk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_plant.png" id="24_plant"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -81,6 +84,21 @@ tile_set = ExtResource("2_ts")
 
 [node name="AnimatedBanner1" parent="Props" instance=ExtResource("20_ab")]
 position = Vector2(720, 186)
+
+[node name="PenthouseDesk" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(160, 304)
+texture = ExtResource("23_desk")
+
+[node name="PenthouseSofa" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(1010, 304)
+texture = ExtResource("22_sofa")
+
+[node name="PenthousePlant" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(1080, 304)
+texture = ExtResource("24_plant")
 
 [node name="BannerArrow" type="Sprite2D" parent="Props"]
 z_index = 2

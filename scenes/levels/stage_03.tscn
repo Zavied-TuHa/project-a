@@ -2,9 +2,9 @@
 
 [ext_resource type="Script" path="res://scenes/levels/stage_base.gd" id="1_sb"]
 [ext_resource type="TileSet" path="res://resources/tilesets/neon_noir_tileset.tres" id="2_ts"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_sky.png" id="3_sky"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_city.png" id="4_city"]
-[ext_resource type="Texture2D" path="res://assets/sprites/parallax/parallax_mist.png" id="5_mist"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_back.png" id="3_sky"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_mid.png" id="4_city"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_fore.png" id="5_mist"]
 [ext_resource type="PackedScene" path="res://scenes/props/fluorescent_light.tscn" id="6_fl"]
 [ext_resource type="PackedScene" path="res://scenes/props/neon_sign.tscn" id="7_ns"]
 [ext_resource type="PackedScene" path="res://scenes/props/rain_puddle.tscn" id="8_pud"]
@@ -19,6 +19,10 @@
 [ext_resource type="PackedScene" path="res://scenes/props/animated_banner.tscn" id="17_ab"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/hotel_sign.png" id="18_bn"]
 [ext_resource type="Texture2D" path="res://assets/sprites/props/banner_arrow.png" id="19_ba"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_sofa.png" id="20_sofa"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_plant.png" id="21_plant"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_desk.png" id="22_desk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/props/int_vending.png" id="23_vend"]
 
 [sub_resource type="Environment" id="Environment_noir"]
 background_mode = 3
@@ -78,9 +82,29 @@ tile_set = ExtResource("2_ts")
 [node name="Props" type="Node2D" parent="."]
 
 [node name="BannerNeon" type="Sprite2D" parent="Props"]
-z_index = 2
+z_index = -2
 position = Vector2(640, 190)
 texture = ExtResource("18_bn")
+
+[node name="LobbyDesk" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(126, 304)
+texture = ExtResource("22_desk")
+
+[node name="LobbyPlant" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(214, 304)
+texture = ExtResource("21_plant")
+
+[node name="HallVending" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(540, 296)
+texture = ExtResource("23_vend")
+
+[node name="SuiteSofa" type="Sprite2D" parent="Props"]
+z_index = -2
+position = Vector2(960, 304)
+texture = ExtResource("20_sofa")
 
 [node name="AnimatedBanner1" parent="Props" instance=ExtResource("17_ab")]
 position = Vector2(1140, 188)
