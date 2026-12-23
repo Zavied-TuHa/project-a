@@ -1,0 +1,68 @@
+[gd_resource type="SpriteFrames" load_steps=8 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_idle.png" id="1_idle"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_run.png" id="2_run"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_jump_fall.png" id="3_jf"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_dash.png" id="4_dash"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_attack.png" id="5_atk"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_wall_slide.png" id="6_ws"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_dead.png" id="7_dead"]
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("1_idle")
+}],
+"loop": true,
+"name": &"idle",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("2_run")
+}],
+"loop": true,
+"name": &"run",
+"speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("3_jf")
+}],
+"loop": false,
+"name": &"jump_fall",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("4_dash")
+}],
+"loop": false,
+"name": &"roll",
+"speed": 12.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("5_atk")
+}],
+"loop": false,
+"name": &"attack",
+"speed": 14.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("6_ws")
+}],
+"loop": true,
+"name": &"wall_slide",
+"speed": 6.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": ExtResource("7_dead")
+}],
+"loop": false,
+"name": &"dead",
+"speed": 6.0
+}]

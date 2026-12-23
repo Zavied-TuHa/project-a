@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyConfig" load_steps=2 format=3]
+[ext_resource type="Script" path="res://resources/enemies/enemy_config.gd" id="1_ec"]
+[resource]
+script = ExtResource("1_ec")
+enemy_name = "Gangster"
+move_speed = 84.0
+detect_range = 215.0
+attack_range = 32.0
+telegraph_time = 0.38
+attack_cooldown = 0.85

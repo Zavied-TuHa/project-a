@@ -5,6 +5,9 @@ extends CharacterBody2D
 
 enum State { PATROL, CHASE, TELEGRAPH, ATTACK, RECOVER, STUNNED }
 
+const CORPSE_TEX: Texture2D = preload("res://assets/sprites/enemies/gangster_dead.png")
+
+@export var config: EnemyConfig = preload("res://resources/enemies/gangster.tres")
 @export var move_speed: float = 82.0
 @export var detect_range: float = 210.0
 @export var attack_range: float = 32.0
@@ -30,6 +33,11 @@ var _dead: bool = false
 
 func _ready() -> void:
 	add_to_group(&"enemies")
+	if config != null:
+		move_speed = config.move_speed
+		detect_range = config.detect_range
+		attack_range = config.attack_range
+		telegraph_time = config.telegraph_time
 	attack_shape.disabled = true
 	attack_hitbox.body_entered.connect(_on_attack_hitbox_body_entered)
 	alert_label.visible = false
@@ -93,6 +101,7 @@ func force_kill(impact_dir: Vector2) -> void:
 	attack_shape.set_deferred("disabled", true)
 	AudioManager.play_sfx(&"hit_kill")
 	Juice.spawn_blood_burst(global_position + Vector2(0, -14), impact_dir, 14)
+	Juice.spawn_corpse(global_position, CORPSE_TEX, _facing, impact_dir.normalized() * 145.0 + Vector2(0, -70.0))
 	Juice.spawn_hit_spark(global_position + Vector2(0, -14), Color("#ff2a85"))
 	Juice.hitstop(0.05)
 	Juice.screen_shake(5.0, 0.14, impact_dir)

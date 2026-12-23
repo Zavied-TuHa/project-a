@@ -6,6 +6,9 @@ extends CharacterBody2D
 
 enum State { PATROL, CHASE, TELEGRAPH, BASH, RECOVER, STUNNED }
 
+const CORPSE_TEX: Texture2D = preload("res://assets/sprites/enemies/shield_dead.png")
+
+@export var config: EnemyConfig = preload("res://resources/enemies/shield_guard.tres")
 @export var move_speed: float = 52.0
 @export var detect_range: float = 210.0
 @export var bash_range: float = 34.0
@@ -31,6 +34,11 @@ var _dead: bool = false
 
 func _ready() -> void:
 	add_to_group(&"enemies")
+	if config != null:
+		move_speed = config.move_speed
+		detect_range = config.detect_range
+		bash_range = config.attack_range
+		telegraph_time = config.telegraph_time
 	bash_shape.disabled = true
 	bash_hitbox.body_entered.connect(_on_bash_hitbox_body_entered)
 	alert_label.visible = false
@@ -69,7 +77,7 @@ func take_katana_hit(slash_dir: Vector2, attacker_pos: Vector2) -> void:
 	var attacker_in_front: bool = signf(attacker_pos.x - global_position.x) == float(_facing)
 	if attacker_in_front and _state != State.STUNNED:
 		# CHẶN ĐÒN! KENG!
-		AudioManager.play_sfx(&"deflect_keng", 0.05, -2.0)
+		AudioManager.play_sfx(&"shield_block", 0.05, -2.0)
 		Juice.spawn_hit_spark(global_position + Vector2(float(_facing) * 10.0, -14.0), Color("#00f0ff"))
 		Juice.hitstop(0.045)
 		Juice.screen_shake(4.0, 0.12, slash_dir)
@@ -112,6 +120,7 @@ func force_kill(impact_dir: Vector2) -> void:
 	bash_shape.set_deferred("disabled", true)
 	AudioManager.play_sfx(&"hit_kill")
 	Juice.spawn_blood_burst(global_position + Vector2(0, -14), impact_dir, 16)
+	Juice.spawn_corpse(global_position, CORPSE_TEX, _facing, impact_dir.normalized() * 115.0 + Vector2(0, -55.0))
 	Juice.spawn_hit_spark(global_position + Vector2(0, -14), Color("#00f0ff"))
 	Juice.hitstop(0.055)
 	Juice.screen_shake(5.5, 0.16, impact_dir)

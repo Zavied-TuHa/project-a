@@ -1,0 +1,11 @@
+[gd_resource type="SpriteFrames" load_steps=3 format=3]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/shield_guard_sheet.png" id="1_sh"]
+[ext_resource type="Texture2D" path="res://assets/sprites/enemies/shield_dead.png" id="2_dead"]
+[resource]
+animations = [{
+"frames": [{ "duration": 1.0, "texture": ExtResource("1_sh") }],
+"loop": true, "name": &"idle", "speed": 6.0
+}, {
+"frames": [{ "duration": 1.0, "texture": ExtResource("2_dead") }],
+"loop": false, "name": &"dead", "speed": 6.0
+}]

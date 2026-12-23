@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="EnemyConfig" load_steps=2 format=3]
+[ext_resource type="Script" path="res://resources/enemies/enemy_config.gd" id="1_ec"]
+[resource]
+script = ExtResource("1_ec")
+enemy_name = "Shield Guard"
+move_speed = 54.0
+detect_range = 210.0
+attack_range = 34.0
+telegraph_time = 0.44
+attack_cooldown = 1.05

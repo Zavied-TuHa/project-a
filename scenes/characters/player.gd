@@ -9,6 +9,8 @@ const TEX_RUN: Texture2D = preload("res://assets/sprites/player/player_run.png")
 const TEX_JUMP_FALL: Texture2D = preload("res://assets/sprites/player/player_jump_fall.png")
 const TEX_ATTACK: Texture2D = preload("res://assets/sprites/player/player_attack.png")
 const TEX_DASH: Texture2D = preload("res://assets/sprites/player/player_dash.png")
+const TEX_WALL_SLIDE: Texture2D = preload("res://assets/sprites/player/player_wall_slide.png")
+const TEX_DEAD: Texture2D = preload("res://assets/sprites/player/player_dead.png")
 const THROWABLE_SCENE: PackedScene = preload("res://scenes/props/throwable_item.tscn")
 
 @export_group("Movement & Wall-Jump")
@@ -52,6 +54,8 @@ var _jump_buffer_timer: float = 0.0
 var _wall_jump_lock: float = 0.0
 var _was_on_floor: bool = false
 var _dust_timer: float = 0.0
+var _footstep_timer: float = 0.0
+var _wall_sfx_timer: float = 0.0
 
 var _is_rolling: bool = false
 var _roll_timer: float = 0.0
@@ -142,6 +146,7 @@ func kill(impact_dir: Vector2 = Vector2.RIGHT) -> void:
 	Juice.screen_shake(7.0, 0.20, impact_dir)
 	Juice.pulse_aberration(0.016, 0.24)
 	Juice.hitstop(0.06)
+	Juice.spawn_corpse(global_position, TEX_DEAD, facing_dir, impact_dir * 120.0 + Vector2(0, -60.0))
 	sprite.visible = false
 	scarf_line.visible = false
 	GameManager.on_player_killed(global_position)
@@ -210,16 +215,30 @@ func _process_normal_movement(delta: float, input_axis: float) -> void:
 	if Input.is_action_just_released("jump") and velocity.y < 0.0:
 		velocity.y *= 0.45
 
-	# Wall-Slide trượt chậm có bụi
+	# Wall-Slide trượt chậm có bụi + âm thanh trượt tường
 	if on_wall_now and velocity.y > 0.0:
 		velocity.y = minf(velocity.y + gravity_fall * 0.45 * delta, wall_slide_speed)
 		_dust_timer += delta
+		_wall_sfx_timer += delta
 		if _dust_timer >= 0.10:
 			_dust_timer = 0.0
 			_spawn_dust(global_position + Vector2(-get_wall_normal().x * 6.0, -14.0))
+		if _wall_sfx_timer >= 0.18:
+			_wall_sfx_timer = 0.0
+			AudioManager.play_sfx(&"wall_slide", 0.08, -10.0)
 	else:
+		_wall_sfx_timer = 0.18
 		var g: float = gravity_rise if velocity.y < 0.0 else gravity_fall
 		velocity.y = minf(velocity.y + g * delta, max_fall_speed)
+
+	# Tiếng bước chân khi chạy trên sàn ướt
+	if on_floor_now and absf(velocity.x) > 35.0:
+		_footstep_timer += delta
+		if _footstep_timer >= 0.22:
+			_footstep_timer = 0.0
+			AudioManager.play_sfx(&"footstep", 0.10, -11.0)
+	else:
+		_footstep_timer = 0.18
 
 
 func _start_roll(input_axis: float) -> void:
@@ -363,7 +382,7 @@ func _handle_interact_or_throw() -> void:
 		_held_item_kind = int(info.get("kind", 0))
 		_held_item_name = str(info.get("name", "ITEM"))
 		_held_item_icon = info.get("icon", null) as Texture2D
-		AudioManager.play_sfx(&"jump", 0.15, -7.0)
+		AudioManager.play_sfx(&"pickup", 0.08, -5.0)
 		EventBus.held_item_changed.emit(_held_item_name, _held_item_icon)
 
 
@@ -455,8 +474,12 @@ func _update_animation(delta: float) -> void:
 		var prog: float = 1.0 - (_slash_anim_timer / 0.18)
 		sprite.frame = clampi(int(prog * 3.0), 0, 2)
 	elif not is_on_floor():
-		_set_anim(&"jump_fall")
-		sprite.frame = 0 if velocity.y < 0.0 else 1
+		if is_on_wall_only() and velocity.y > 0.0:
+			_set_anim(&"wall_slide")
+			sprite.frame = 0
+		else:
+			_set_anim(&"jump_fall")
+			sprite.frame = 0 if velocity.y < 0.0 else 1
 	elif absf(velocity.x) > 12.0:
 		_set_anim(&"run")
 		_anim_timer += delta * 9.0
@@ -487,5 +510,8 @@ func _set_anim(anim: StringName) -> void:
 			sprite.hframes = 3
 		&"dash":
 			sprite.texture = TEX_DASH
+			sprite.hframes = 1
+		&"wall_slide":
+			sprite.texture = TEX_WALL_SLIDE
 			sprite.hframes = 1
 	sprite.frame = 0

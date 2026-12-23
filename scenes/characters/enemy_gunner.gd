@@ -6,7 +6,9 @@ extends CharacterBody2D
 enum State { IDLE, AIM, SHOOT, STUNNED }
 
 const BULLET_SCENE: PackedScene = preload("res://scenes/characters/bullet.tscn")
+const CORPSE_TEX: Texture2D = preload("res://assets/sprites/enemies/gunner_dead.png")
 
+@export var config: EnemyConfig = preload("res://resources/enemies/gunner.tres")
 @export var detect_range: float = 340.0
 @export var aim_duration: float = 0.52
 @export var fire_cooldown: float = 1.35
@@ -31,6 +33,10 @@ var _dead: bool = false
 
 func _ready() -> void:
 	add_to_group(&"enemies")
+	if config != null:
+		detect_range = config.detect_range
+		aim_duration = config.telegraph_time
+		fire_cooldown = config.attack_cooldown
 	laser_line.top_level = true
 	laser_line.visible = false
 	alert_label.visible = false
@@ -87,6 +93,7 @@ func force_kill(impact_dir: Vector2) -> void:
 	laser_line.visible = false
 	AudioManager.play_sfx(&"hit_kill")
 	Juice.spawn_blood_burst(global_position + Vector2(0, -14), impact_dir, 14)
+	Juice.spawn_corpse(global_position, CORPSE_TEX, _facing, impact_dir.normalized() * 135.0 + Vector2(0, -65.0))
 	Juice.spawn_hit_spark(global_position + Vector2(0, -14), Color("#ffbe0b"))
 	Juice.hitstop(0.05)
 	Juice.screen_shake(5.0, 0.14, impact_dir)
@@ -172,6 +179,7 @@ func _fire_bullet() -> void:
 	stage.add_child(bul)
 	bul.call("setup", _locked_dir)
 	AudioManager.play_sfx(&"gunshot")
+	Juice.spawn_shell_casing(muzzle.global_position, Vector2(float(-_facing), -0.6))
 	Juice.screen_shake(2.5, 0.08, -_locked_dir)
 
 

@@ -1,0 +1,14 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scenes/vfx/shell_casing.gd" id="1_sc"]
+
+[node name="ShellCasing" type="Node2D"]
+z_index = 4
+script = ExtResource("1_sc")
+
+[node name="Rect" type="ColorRect" parent="."]
+offset_left = -1.5
+offset_top = -1.0
+offset_right = 1.5
+offset_bottom = 1.0
+color = Color(1, 0.745098, 0.0431373, 1)

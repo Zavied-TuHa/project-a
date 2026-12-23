@@ -1,18 +1,29 @@
 extends Node
 
 ## Autoload Game Feel chuẩn Katana ZERO:
-## Hitstop (tôn trọng Chronos), Flash trắng, Screen Shake định hướng, Blood/Glass/Spark Decals bám nền.
+## Hitstop cộng dồn, Flash trắng (shader), Screen Shake định hướng, Raycast Decals (cap 120), Xác địch & Vỏ đạn.
 
 const HIT_SPARK_TEX: Texture2D = preload("res://assets/sprites/vfx/hit_spark.png")
 const SLASH_VFX_TEX: Texture2D = preload("res://assets/sprites/vfx/slash_vfx.png")
+const CORPSE_SCENE: PackedScene = preload("res://scenes/vfx/enemy_corpse.tscn")
+const CASING_SCENE: PackedScene = preload("res://scenes/vfx/shell_casing.tscn")
+const MAX_DECALS: int = 120
 
 var _hitstop_active: bool = false
+var _hitstop_end_msec: int = 0
 var _shake_tween: Tween = null
 var _vhs_overlay: CanvasLayer = null
+var _decals: Array[Node] = []
 
 
 func _ready() -> void:
 	process_mode = Node.PROCESS_MODE_ALWAYS
+
+
+func _process(_delta: float) -> void:
+	if _hitstop_active and Time.get_ticks_msec() >= _hitstop_end_msec:
+		_hitstop_active = false
+		GameManager.notify_hitstop(false)
 
 
 func register_vhs_overlay(overlay: CanvasLayer) -> void:
@@ -20,14 +31,14 @@ func register_vhs_overlay(overlay: CanvasLayer) -> void:
 
 
 func hitstop(duration: float = 0.05) -> void:
-	if _hitstop_active or GameManager.is_rewinding:
+	if GameManager.is_rewinding:
 		return
-	_hitstop_active = true
-	GameManager.notify_hitstop(true)
-	Engine.time_scale = 0.04
-	await get_tree().create_timer(duration, true, false, true).timeout
-	_hitstop_active = false
-	GameManager.notify_hitstop(false)
+	var target_end: int = Time.get_ticks_msec() + int(duration * 1000.0)
+	_hitstop_end_msec = maxi(_hitstop_end_msec, target_end)
+	if not _hitstop_active:
+		_hitstop_active = true
+		GameManager.notify_hitstop(true)
+		Engine.time_scale = 0.04
 
 
 func flash_white(target: CanvasItem, duration: float = 0.09) -> void:
@@ -106,15 +117,35 @@ func spawn_arc_slash(world_pos: Vector2, aim_dir: Vector2) -> void:
 	tween.tween_callback(spr.queue_free)
 
 
-func spawn_blood_burst(world_pos: Vector2, impact_dir: Vector2, count: int = 12) -> void:
-	# Bắn giọt máu theo hướng chém và để lại vết máu (decals) bám trên nền/tường suốt màn
+func spawn_corpse(world_pos: Vector2, tex: Texture2D, facing: int, impulse: Vector2) -> void:
+	var root: Node = get_tree().current_scene
+	if root == null or tex == null:
+		return
+	var corpse: Node2D = CORPSE_SCENE.instantiate() as Node2D
+	corpse.global_position = world_pos
+	root.add_child(corpse)
+	corpse.call("setup", tex, facing, impulse)
+	_register_decal(corpse)
+
+
+func spawn_shell_casing(world_pos: Vector2, eject_dir: Vector2) -> void:
 	var root: Node = get_tree().current_scene
 	if root == null:
 		return
-	var floor_limit: float = 319.0
-	if root.get("floor_y") != null:
-		floor_limit = float(root.get("floor_y")) - 1.0
+	var casing: Node2D = CASING_SCENE.instantiate() as Node2D
+	casing.global_position = world_pos
+	root.add_child(casing)
+	casing.call("setup", eject_dir)
+	_register_decal(casing)
+
+
+func spawn_blood_burst(world_pos: Vector2, impact_dir: Vector2, count: int = 12) -> void:
+	var root: Node2D = get_tree().current_scene as Node2D
+	if root == null:
+		return
+	var space: PhysicsDirectSpaceState2D = root.get_world_2d().direct_space_state
 	var dir_norm: Vector2 = impact_dir.normalized() if impact_dir.length() > 0.1 else Vector2.RIGHT
+
 	for i in range(count):
 		var drop := ColorRect.new()
 		var sz: float = randf_range(2.0, 4.0)
@@ -123,27 +154,26 @@ func spawn_blood_burst(world_pos: Vector2, impact_dir: Vector2, count: int = 12)
 		drop.global_position = world_pos + Vector2(randf_range(-4.0, 4.0), randf_range(-6.0, 4.0))
 		drop.z_index = 3
 		root.add_child(drop)
+		_register_decal(drop)
 
 		var spread_ang: float = dir_norm.angle() + randf_range(-0.65, 0.65)
-		var travel: Vector2 = Vector2(cos(spread_ang), sin(spread_ang)) * randf_range(16.0, 52.0)
-		var target_pos: Vector2 = drop.global_position + travel + Vector2(0, randf_range(6.0, 22.0))
-		target_pos.y = minf(target_pos.y, floor_limit)
+		var travel: Vector2 = Vector2(cos(spread_ang), sin(spread_ang)) * randf_range(18.0, 56.0)
+		var desired: Vector2 = drop.global_position + travel + Vector2(0, randf_range(8.0, 28.0))
+		var target_pos: Vector2 = _raycast_surface(space, drop.global_position, desired)
 
 		var tween: Tween = drop.create_tween()
-		tween.tween_property(drop, "global_position", target_pos, randf_range(0.14, 0.28))\
+		tween.tween_property(drop, "global_position", target_pos, randf_range(0.14, 0.26))\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-		tween.tween_property(drop, "size", Vector2(sz * 1.4, maxf(1.5, sz * 0.6)), 0.06)
+		tween.tween_property(drop, "size", Vector2(sz * 1.45, maxf(1.5, sz * 0.55)), 0.06)
 
 
 func spawn_debris_burst(world_pos: Vector2, impact_dir: Vector2, color: Color, count: int = 8) -> void:
-	# Mảnh gỗ cửa / mảnh kính chai văng và bám lại trên sàn
-	var root: Node = get_tree().current_scene
+	var root: Node2D = get_tree().current_scene as Node2D
 	if root == null:
 		return
-	var floor_limit: float = 319.0
-	if root.get("floor_y") != null:
-		floor_limit = float(root.get("floor_y")) - 1.0
+	var space: PhysicsDirectSpaceState2D = root.get_world_2d().direct_space_state
 	var dir_norm: Vector2 = impact_dir.normalized() if impact_dir.length() > 0.1 else Vector2.RIGHT
+
 	for i in range(count):
 		var shard := ColorRect.new()
 		shard.size = Vector2(randf_range(2.0, 5.0), randf_range(1.5, 3.0))
@@ -151,14 +181,39 @@ func spawn_debris_burst(world_pos: Vector2, impact_dir: Vector2, color: Color, c
 		shard.global_position = world_pos + Vector2(randf_range(-4.0, 4.0), randf_range(-8.0, 8.0))
 		shard.z_index = 4
 		root.add_child(shard)
+		_register_decal(shard)
 
 		var spread_ang: float = dir_norm.angle() + randf_range(-0.8, 0.8)
 		var travel: Vector2 = Vector2(cos(spread_ang), sin(spread_ang)) * randf_range(18.0, 58.0)
-		var target_pos: Vector2 = shard.global_position + travel + Vector2(0, randf_range(10.0, 26.0))
-		target_pos.y = minf(target_pos.y, floor_limit)
+		var desired: Vector2 = shard.global_position + travel + Vector2(0, randf_range(10.0, 30.0))
+		var target_pos: Vector2 = _raycast_surface(space, shard.global_position, desired)
 
 		var tween: Tween = shard.create_tween()
 		tween.set_parallel(true)
-		tween.tween_property(shard, "global_position", target_pos, randf_range(0.18, 0.34))\
+		tween.tween_property(shard, "global_position", target_pos, randf_range(0.18, 0.32))\
 			.set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 		tween.tween_property(shard, "rotation", randf_range(-4.0, 4.0), 0.28)
+
+
+func _raycast_surface(space: PhysicsDirectSpaceState2D, from_pos: Vector2, to_pos: Vector2) -> Vector2:
+	# Tìm điểm chạm tường hoặc bệ/sàn thật trên Layer 1 (world)
+	var query := PhysicsRayQueryParameters2D.create(from_pos, to_pos, 1)
+	var hit: Dictionary = space.intersect_ray(query)
+	if not hit.is_empty():
+		return (hit["position"] as Vector2) - (to_pos - from_pos).normalized() * 1.5
+	# Nếu chưa chạm tường theo đường bay, dò thẳng xuống sàn gần nhất
+	var down_q := PhysicsRayQueryParameters2D.create(to_pos, to_pos + Vector2(0, 140.0), 1)
+	var down_hit: Dictionary = space.intersect_ray(down_q)
+	if not down_hit.is_empty():
+		return (down_hit["position"] as Vector2) + Vector2(0, -1.5)
+	return to_pos
+
+
+func _register_decal(node: Node) -> void:
+	# Dọn các decal cũ đã bị hủy do đổi màn
+	_decals = _decals.filter(func(n: Node) -> bool: return is_instance_valid(n))
+	_decals.append(node)
+	while _decals.size() > MAX_DECALS:
+		var oldest: Node = _decals.pop_front()
+		if is_instance_valid(oldest):
+			oldest.queue_free()

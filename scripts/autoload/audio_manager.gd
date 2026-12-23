@@ -1,6 +1,7 @@
 extends Node
 
-## Autoload phát hiệu ứng âm thanh tổng hợp (.wav), tự động hạ pitch khi bật Chronos Slow-Motion.
+## Autoload âm thanh Katana ZERO: 19 SFX .wav, Mưa + BGM Synthwave loop,
+## AudioEffectLowPassFilter & Live Pitch-Shift toàn bộ kênh khi bật/tắt Chronos.
 
 const SFX_PATHS: Dictionary = {
 	&"slash": "res://assets/audio/slash.wav",
@@ -16,11 +17,18 @@ const SFX_PATHS: Dictionary = {
 	&"chronos_off": "res://assets/audio/chronos_off.wav",
 	&"vhs_rewind": "res://assets/audio/vhs_rewind.wav",
 	&"stage_clear": "res://assets/audio/stage_clear.wav",
+	&"footstep": "res://assets/audio/footstep.wav",
+	&"wall_slide": "res://assets/audio/wall_slide.wav",
+	&"pickup": "res://assets/audio/pickup.wav",
+	&"shield_block": "res://assets/audio/shield_block.wav",
 }
 
 var _streams: Dictionary = {}
 var _pool: Array[AudioStreamPlayer] = []
 var _pool_index: int = 0
+var _rain_player: AudioStreamPlayer = null
+var _bgm_player: AudioStreamPlayer = null
+var _lowpass_filter: AudioEffectLowPassFilter = null
 var _chronos_active: bool = false
 
 
@@ -30,19 +38,36 @@ func _ready() -> void:
 		var path: String = SFX_PATHS[key]
 		if ResourceLoader.exists(path):
 			_streams[key] = load(path)
-	# Pool 10 AudioStreamPlayer nhẹ, không tạo/hủy liên tục gây GC spike
-	for i in range(10):
+
+	for i in range(12):
 		var p := AudioStreamPlayer.new()
 		p.bus = &"Master"
 		add_child(p)
 		_pool.append(p)
+
+	_setup_chronos_lowpass()
+	_setup_ambience_and_bgm()
 
 
 func set_chronos_mode(active: bool) -> void:
 	if _chronos_active == active:
 		return
 	_chronos_active = active
-	play_sfx(&"chronos_on" if active else &"chronos_off", 1.0, -3.0, true)
+
+	var target_pitch: float = 0.62 if active else 1.0
+	# Cập nhật live pitch cho toàn bộ SFX đang phát + Mưa + BGM
+	for p in _pool:
+		if p.playing:
+			p.pitch_scale = target_pitch
+	if _rain_player != null:
+		_rain_player.pitch_scale = 0.68 if active else 1.0
+	if _bgm_player != null:
+		_bgm_player.pitch_scale = 0.65 if active else 1.0
+
+	if _lowpass_filter != null:
+		_lowpass_filter.cutoff_hz = 950.0 if active else 20500.0
+
+	play_sfx(&"chronos_on" if active else &"chronos_off", 0.02, -3.0, true)
 
 
 func play_sfx(sfx_name: StringName, pitch_jitter: float = 0.06, volume_db: float = -4.0, ignore_chronos_pitch: bool = false) -> void:
@@ -55,3 +80,30 @@ func play_sfx(sfx_name: StringName, pitch_jitter: float = 0.06, volume_db: float
 	var base_pitch: float = 0.62 if (_chronos_active and not ignore_chronos_pitch) else 1.0
 	player.pitch_scale = maxf(0.35, base_pitch + randf_range(-pitch_jitter, pitch_jitter))
 	player.play()
+
+
+func _setup_chronos_lowpass() -> void:
+	var bus_idx: int = AudioServer.get_bus_index(&"Master")
+	if bus_idx < 0:
+		return
+	_lowpass_filter = AudioEffectLowPassFilter.new()
+	_lowpass_filter.cutoff_hz = 20500.0
+	AudioServer.add_bus_effect(bus_idx, _lowpass_filter)
+
+
+func _setup_ambience_and_bgm() -> void:
+	if ResourceLoader.exists("res://assets/audio/rain_ambience.wav"):
+		_rain_player = AudioStreamPlayer.new()
+		_rain_player.stream = load("res://assets/audio/rain_ambience.wav")
+		_rain_player.volume_db = -17.0
+		_rain_player.finished.connect(func() -> void: _rain_player.play())
+		add_child(_rain_player)
+		_rain_player.play()
+
+	if ResourceLoader.exists("res://assets/audio/bgm_synthwave.wav"):
+		_bgm_player = AudioStreamPlayer.new()
+		_bgm_player.stream = load("res://assets/audio/bgm_synthwave.wav")
+		_bgm_player.volume_db = -14.0
+		_bgm_player.finished.connect(func() -> void: _bgm_player.play())
+		add_child(_bgm_player)
+		_bgm_player.play()
