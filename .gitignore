@@ -33,3 +33,7 @@ Desktop.ini
 tools/temp/
 *_preview_*.png
 
+# Large raw reference imports (kept locally as source)
+assets/raw_imports/
+
+
