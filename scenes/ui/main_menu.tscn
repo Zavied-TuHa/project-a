@@ -1,0 +1,263 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/main_menu.gd" id="1_mm"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_back.png" id="2_back"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_mid.png" id="3_mid"]
+[ext_resource type="Texture2D" path="res://assets/sprites/parallax/synth_fore.png" id="4_fore"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_idle.png" id="5_ronin"]
+[ext_resource type="PackedScene" path="res://scenes/ui/vhs_overlay.tscn" id="6_vhs"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_panel"]
+bg_color = Color(0.0470588, 0.0352941, 0.0941176, 0.86)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0, 0.941176, 1, 0.85)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_sub"]
+bg_color = Color(0.054902, 0.0392157, 0.113725, 0.92)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(1, 0.164706, 0.521569, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn"]
+bg_color = Color(0.09, 0.08, 0.18, 0.9)
+border_width_left = 2
+border_color = Color(0, 0.941176, 1, 0.9)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_btn_hover"]
+bg_color = Color(0.24, 0.07, 0.22, 0.95)
+border_width_left = 3
+border_color = Color(1, 0.164706, 0.521569, 1)
+
+[node name="MainMenu" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_mm")
+
+[node name="BgBack" type="TextureRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+texture = ExtResource("2_back")
+stretch_mode = 6
+
+[node name="BgMid" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 360.0
+texture = ExtResource("3_mid")
+stretch_mode = 1
+
+[node name="BgFore" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 1280.0
+offset_bottom = 360.0
+texture = ExtResource("4_fore")
+stretch_mode = 1
+
+[node name="DarkTint" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.03, 0.02, 0.08, 0.48)
+
+[node name="MenuRain" type="CPUParticles2D" parent="."]
+position = Vector2(340, -10)
+amount = 90
+lifetime = 0.85
+preprocess = 1.0
+emission_shape = 3
+emission_rect_extents = Vector2(360, 4)
+direction = Vector2(-0.32, 1)
+spread = 2.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 380.0
+initial_velocity_max = 460.0
+scale_amount_max = 1.5
+color = Color(0.55, 0.92, 1, 0.42)
+
+[node name="FloorStrip" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 318.0
+offset_right = 640.0
+offset_bottom = 360.0
+color = Color(0.06, 0.05, 0.12, 0.95)
+
+[node name="FloorLine" type="ColorRect" parent="."]
+layout_mode = 0
+offset_top = 318.0
+offset_right = 640.0
+offset_bottom = 320.0
+color = Color(0, 0.941176, 1, 0.78)
+
+[node name="RoninPreview" type="Sprite2D" parent="."]
+position = Vector2(490, 260)
+scale = Vector2(-1.85, 1.85)
+texture = ExtResource("5_ronin")
+hframes = 8
+
+[node name="TitleShadow" type="Label" parent="."]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 32.0
+offset_right = 380.0
+offset_bottom = 78.0
+theme_override_colors/font_color = Color(1, 0.164706, 0.521569, 0.95)
+theme_override_font_sizes/font_size = 34
+text = "PROJECT A"
+
+[node name="TitleMain" type="Label" parent="."]
+layout_mode = 0
+offset_left = 34.0
+offset_top = 30.0
+offset_right = 378.0
+offset_bottom = 76.0
+theme_override_colors/font_color = Color(0, 0.941176, 1, 1)
+theme_override_font_sizes/font_size = 34
+text = "PROJECT A"
+
+[node name="Subtitle" type="Label" parent="."]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 74.0
+offset_right = 380.0
+offset_bottom = 94.0
+theme_override_colors/font_color = Color(1, 0.745098, 0.0431373, 0.95)
+theme_override_font_sizes/font_size = 9
+text = "NEO-NOIR KATANA ACTION // VHS TAPES 01-05"
+
+[node name="MenuPanel" type="Panel" parent="."]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 112.0
+offset_right = 224.0
+offset_bottom = 266.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_panel")
+
+[node name="VBox" type="VBoxContainer" parent="MenuPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 10.0
+offset_top = 10.0
+offset_right = -10.0
+offset_bottom = -10.0
+theme_override_constants/separation = 8
+
+[node name="PlayButton" type="Button" parent="MenuPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "▶  PLAY (NEW TAPE)"
+alignment = 0
+
+[node name="StageSelectButton" type="Button" parent="MenuPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "📼  SELECT STAGE (01-05)"
+alignment = 0
+
+[node name="ControlsButton" type="Button" parent="MenuPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.95, 0.98, 1, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "⌨  CONTROLS"
+alignment = 0
+
+[node name="QuitButton" type="Button" parent="MenuPanel/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.55, 0.65, 1)
+theme_override_font_sizes/font_size = 11
+theme_override_styles/normal = SubResource("StyleBoxFlat_btn")
+theme_override_styles/hover = SubResource("StyleBoxFlat_btn_hover")
+theme_override_styles/focus = SubResource("StyleBoxFlat_btn_hover")
+text = "✖  QUIT"
+alignment = 0
+
+[node name="StageSelectPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 240.0
+offset_top = 112.0
+offset_right = 446.0
+offset_bottom = 266.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub")
+
+[node name="Header" type="Label" parent="StageSelectPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 6.0
+offset_right = 196.0
+offset_bottom = 22.0
+theme_override_colors/font_color = Color(1, 0.164706, 0.521569, 1)
+theme_override_font_sizes/font_size = 9
+text = "SELECT VHS TAPE:"
+
+[node name="VBox" type="VBoxContainer" parent="StageSelectPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 24.0
+offset_right = 196.0
+offset_bottom = 146.0
+theme_override_constants/separation = 4
+
+[node name="ControlsPanel" type="Panel" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 240.0
+offset_top = 112.0
+offset_right = 460.0
+offset_bottom = 266.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_sub")
+
+[node name="ControlsText" type="Label" parent="ControlsPanel"]
+layout_mode = 0
+offset_left = 10.0
+offset_top = 8.0
+offset_right = 212.0
+offset_bottom = 148.0
+theme_override_colors/font_color = Color(0.92, 0.96, 1, 1)
+theme_override_font_sizes/font_size = 8
+text = "CONTROLS // KATANA ZERO STYLE
+A/D, ←/→     : Move
+SPACE / W    : Jump & Wall-Jump
+S + SPACE    : Drop-Through Platform
+SHIFT        : Roll (i-frame)
+LMB / J / X  : Katana Slash & Deflect
+RMB / Q / K  : Chronos Slow-Motion
+E / MMB      : Pickup & Throw Item
+R            : VHS Rewind
+ESC / P      : Pause Menu"
+
+[node name="FooterHint" type="Label" parent="."]
+layout_mode = 0
+offset_left = 36.0
+offset_top = 330.0
+offset_right = 610.0
+offset_bottom = 348.0
+theme_override_colors/font_color = Color(0.62, 0.78, 0.92, 0.85)
+theme_override_font_sizes/font_size = 8
+text = "REC ●  SP 00:00:00   |   1-HIT-KILL   •   BULLET DEFLECT   •   CHRONOS SLOW-MO   •   GODOT 4.8"
+
+[node name="VHSOverlay" parent="." instance=ExtResource("6_vhs")]

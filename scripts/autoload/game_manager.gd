@@ -58,8 +58,10 @@ func _process(delta: float) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("restart_stage") and not is_rewinding:
-		trigger_vhs_rewind(0.35)
+	if event.is_action_pressed("restart_stage") and not is_rewinding and not get_tree().paused:
+		var cur: Node = get_tree().current_scene
+		if cur != null and cur.name != "MainMenu":
+			trigger_vhs_rewind(0.35)
 
 
 func set_chronos_active(active: bool) -> void:
@@ -126,12 +128,28 @@ func advance_to_next_stage() -> void:
 	get_tree().change_scene_to_file(STAGES[current_stage_index])
 
 
-func restart_full_run() -> void:
-	current_stage_index = 0
-	total_run_time = 0.0
-	rewind_count = 0
+func start_stage(index: int) -> void:
+	current_stage_index = clampi(index, 0, STAGES.size() - 1)
+	if current_stage_index == 0:
+		total_run_time = 0.0
+		rewind_count = 0
+	get_tree().paused = false
 	_reset_stage_state()
-	get_tree().change_scene_to_file(STAGES[0])
+	get_tree().change_scene_to_file(STAGES[current_stage_index])
+
+
+func return_to_main_menu() -> void:
+	get_tree().paused = false
+	set_chronos_active(false)
+	Engine.time_scale = 1.0
+	is_rewinding = false
+	is_player_dead = false
+	Input.set_mouse_mode(Input.MOUSE_MODE_VISIBLE)
+	get_tree().change_scene_to_file("res://scenes/ui/main_menu.tscn")
+
+
+func restart_full_run() -> void:
+	start_stage(0)
 
 
 func get_current_stage_title() -> String:
