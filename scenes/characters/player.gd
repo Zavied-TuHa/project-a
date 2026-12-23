@@ -405,7 +405,7 @@ func _spawn_dust(world_pos: Vector2) -> void:
 func _init_scarf() -> void:
 	_scarf_points.clear()
 	for i in range(7):
-		_scarf_points.append(global_position + Vector2(-float(i) * 2.5, -16.0))
+		_scarf_points.append(global_position + Vector2(-float(i) * 3.0, -34.0))
 	scarf_line.top_level = true
 	scarf_line.points = PackedVector2Array(_scarf_points)
 
@@ -413,38 +413,37 @@ func _init_scarf() -> void:
 func _update_scarf(delta: float) -> void:
 	if _scarf_points.is_empty():
 		return
-	var anchor: Vector2 = global_position + Vector2(-float(facing_dir) * 2.0, -16.0)
+	var anchor: Vector2 = global_position + Vector2(-float(facing_dir) * 4.0, -34.0)
 	_scarf_points[0] = anchor
-	var wind: Vector2 = Vector2(-float(facing_dir) * 18.0 - velocity.x * 0.12, 10.0 - velocity.y * 0.05)
+	var wind: Vector2 = Vector2(-float(facing_dir) * 20.0 - velocity.x * 0.12, 12.0 - velocity.y * 0.05)
 	for i in range(1, _scarf_points.size()):
 		var target: Vector2 = _scarf_points[i - 1] + wind * 0.09
 		_scarf_points[i] = _scarf_points[i].lerp(target, clampf(delta * 26.0, 0.0, 1.0))
 		var diff: Vector2 = _scarf_points[i] - _scarf_points[i - 1]
-		if diff.length() > 3.2:
-			_scarf_points[i] = _scarf_points[i - 1] + diff.normalized() * 3.2
+		if diff.length() > 3.8:
+			_scarf_points[i] = _scarf_points[i - 1] + diff.normalized() * 3.8
 	scarf_line.points = PackedVector2Array(_scarf_points)
 
 
 func _update_animation(delta: float) -> void:
 	if _is_rolling:
 		_set_anim(&"dash")
-		_anim_timer += delta * 14.0
-		sprite.frame = int(_anim_timer) % 2
+		sprite.frame = 0
 	elif _slash_anim_timer > 0.0:
 		_set_anim(&"attack")
 		var prog: float = 1.0 - (_slash_anim_timer / 0.18)
-		sprite.frame = clampi(int(prog * 4.0), 0, 3)
+		sprite.frame = clampi(int(prog * 3.0), 0, 2)
 	elif not is_on_floor():
 		_set_anim(&"jump_fall")
 		sprite.frame = 0 if velocity.y < 0.0 else 1
 	elif absf(velocity.x) > 12.0:
 		_set_anim(&"run")
-		_anim_timer += delta * 12.0
-		sprite.frame = int(_anim_timer) % 6
+		_anim_timer += delta * 9.0
+		sprite.frame = int(_anim_timer) % 2
 	else:
 		_set_anim(&"idle")
-		_anim_timer += delta * 5.0
-		sprite.frame = int(_anim_timer) % 4
+		_anim_timer += delta * 3.5
+		sprite.frame = int(_anim_timer) % 2
 
 
 func _set_anim(anim: StringName) -> void:
@@ -455,17 +454,17 @@ func _set_anim(anim: StringName) -> void:
 	match anim:
 		&"idle":
 			sprite.texture = TEX_IDLE
-			sprite.hframes = 4
+			sprite.hframes = 2
 		&"run":
 			sprite.texture = TEX_RUN
-			sprite.hframes = 6
+			sprite.hframes = 2
 		&"jump_fall":
 			sprite.texture = TEX_JUMP_FALL
 			sprite.hframes = 2
 		&"attack":
 			sprite.texture = TEX_ATTACK
-			sprite.hframes = 4
+			sprite.hframes = 3
 		&"dash":
 			sprite.texture = TEX_DASH
-			sprite.hframes = 2
+			sprite.hframes = 1
 	sprite.frame = 0

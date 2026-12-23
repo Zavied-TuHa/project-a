@@ -4,10 +4,10 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/player/player_idle.png" id="2_idle"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_slash"]
-size = Vector2(30, 26)
+size = Vector2(36, 30)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(12, 22)
+size = Vector2(14, 38)
 
 [sub_resource type="Curve" id="Curve_scarf"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.35), 0.0, 0.0, 0, 0]
@@ -21,9 +21,9 @@ script = ExtResource("1_player")
 
 [node name="ScarfLine" type="Line2D" parent="."]
 z_index = 11
-width = 3.0
+width = 2.6
 width_curve = SubResource("Curve_scarf")
-default_color = Color(1, 0.164706, 0.521569, 1)
+default_color = Color(0.84, 0.12, 0.24, 0.92)
 joint_mode = 2
 begin_cap_mode = 2
 end_cap_mode = 2
@@ -33,15 +33,15 @@ end_cap_mode = 2
 [node name="FlipRoot" type="Node2D" parent="VisualPivot"]
 
 [node name="Sprite2D" type="Sprite2D" parent="VisualPivot/FlipRoot"]
-position = Vector2(0, -16)
+position = Vector2(0, -32)
 texture = ExtResource("2_idle")
-hframes = 4
+hframes = 2
 
 [node name="SlashPivot" type="Node2D" parent="."]
-position = Vector2(0, -14)
+position = Vector2(0, -22)
 
 [node name="SlashHitbox" type="Area2D" parent="SlashPivot"]
-position = Vector2(18, 0)
+position = Vector2(22, 0)
 collision_layer = 0
 collision_mask = 28
 
@@ -50,5 +50,5 @@ shape = SubResource("RectangleShape2D_slash")
 disabled = true
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -11)
+position = Vector2(0, -19)
 shape = SubResource("RectangleShape2D_body")

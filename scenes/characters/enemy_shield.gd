@@ -115,7 +115,7 @@ func force_kill(impact_dir: Vector2) -> void:
 
 func _process_patrol(delta: float, player: Node2D) -> void:
 	velocity.x = float(_facing) * move_speed * 0.55
-	_animate(delta, 2, 5, 6.0)
+	_animate(delta, 0, 1, 5.0)
 	if is_on_wall() or (is_on_floor() and not floor_ray.is_colliding()):
 		_set_facing(-_facing)
 	if player != null and global_position.distance_to(player.global_position) <= detect_range and absf(player.global_position.y - global_position.y) < 75.0:
@@ -140,21 +140,21 @@ func _process_chase(delta: float, player: Node2D) -> void:
 		_state = State.TELEGRAPH
 		_state_timer = telegraph_time
 		velocity.x = 0.0
-		sprite.frame = 6
+		sprite.frame = 1
 		return
 
 	if is_on_floor() and not floor_ray.is_colliding():
 		velocity.x = 0.0
-		_animate(delta, 0, 1, 4.0)
+		_animate(delta, 0, 1, 3.0)
 	else:
 		velocity.x = float(_facing) * move_speed
-		_animate(delta, 2, 5, 7.5)
+		_animate(delta, 0, 1, 6.5)
 
 
 func _process_telegraph(delta: float) -> void:
 	velocity.x = 0.0
 	_state_timer -= delta
-	sprite.frame = 6
+	sprite.frame = 1
 	var pulse: float = 0.5 + 0.5 * sin(_state_timer * 30.0)
 	sprite.modulate = Color(1.0 + 0.8 * pulse, 0.5 + 0.3 * pulse, 0.5, 1.0)
 	if _state_timer <= 0.0:
@@ -168,7 +168,7 @@ func _process_telegraph(delta: float) -> void:
 func _process_bash(delta: float) -> void:
 	_state_timer -= delta
 	velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
-	sprite.frame = 7 if _state_timer > 0.11 else 8
+	sprite.frame = 1 if _state_timer > 0.11 else 0
 	if _state_timer <= 0.0:
 		bash_shape.disabled = true
 		_cooldown_timer = 1.05

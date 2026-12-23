@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://assets/sprites/enemies/gunner_sheet.png" id="2_tex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_body"]
-size = Vector2(12, 22)
+size = Vector2(16, 36)
 
 [node name="EnemyGunner" type="CharacterBody2D"]
 z_index = 9
@@ -15,12 +15,12 @@ script = ExtResource("1_egun")
 [node name="FlipRoot" type="Node2D" parent="."]
 
 [node name="Sprite2D" type="Sprite2D" parent="FlipRoot"]
-position = Vector2(0, -16)
+position = Vector2(0, -32)
 texture = ExtResource("2_tex")
-hframes = 6
+hframes = 2
 
 [node name="Muzzle" type="Marker2D" parent="FlipRoot"]
-position = Vector2(9, -14)
+position = Vector2(16, -26)
 
 [node name="LaserLine" type="Line2D" parent="."]
 z_index = 20
@@ -28,14 +28,14 @@ width = 1.0
 default_color = Color(1, 0.117647, 0.258824, 0.65)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="."]
-position = Vector2(0, -11)
+position = Vector2(0, -18)
 shape = SubResource("RectangleShape2D_body")
 
 [node name="AlertLabel" type="Label" parent="."]
 offset_left = -20.0
-offset_top = -38.0
+offset_top = -54.0
 offset_right = 20.0
-offset_bottom = -26.0
+offset_bottom = -40.0
 theme_override_colors/font_color = Color(1, 0.117647, 0.258824, 1)
 theme_override_colors/font_outline_color = Color(0.05, 0.04, 0.1, 1)
 theme_override_constants/outline_size = 2

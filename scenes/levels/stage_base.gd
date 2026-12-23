@@ -10,12 +10,13 @@ const VHS_OVERLAY_SCENE: PackedScene = preload("res://scenes/ui/vhs_overlay.tscn
 @export var stage_index: int = 0
 @export var stage_title: String = "01 // NEON RAIN CORRIDOR"
 @export var rain_amount: int = 85
+@export var floor_y: float = 320.0
 
 @onready var enemies_container: Node2D = $Enemies
 @onready var exit_zone: Area2D = $ExitZone
 @onready var player: Player = $Player
 @onready var camera: Camera2D = $Camera2D
-@onready var bg_mid: Sprite2D = $Background/BgMid
+@onready var bg_mid: Sprite2D = get_node_or_null("Background/BgMid") as Sprite2D
 @onready var lighting_node: Node2D = get_node_or_null("Lighting") as Node2D
 
 var _remaining_enemies: int = 0

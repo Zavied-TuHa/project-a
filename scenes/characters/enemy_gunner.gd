@@ -113,7 +113,7 @@ func _process_idle(delta: float, player: Node2D) -> void:
 
 func _process_aim(delta: float, player: Node2D) -> void:
 	_state_timer -= delta
-	sprite.frame = 2 if _state_timer > aim_duration * 0.4 else 3
+	sprite.frame = 1 if _state_timer < aim_duration * 0.4 else 0
 
 	if player != null and _state_timer > 0.12:
 		var target_pos: Vector2 = player.global_position + Vector2(0, -13)
@@ -138,7 +138,7 @@ func _process_aim(delta: float, player: Node2D) -> void:
 
 func _process_shoot(delta: float) -> void:
 	_state_timer -= delta
-	sprite.frame = 4 if _state_timer > 0.10 else 5
+	sprite.frame = 1 if _state_timer > 0.10 else 0
 	if _state_timer <= 0.0:
 		alert_label.visible = false
 		_state = State.IDLE

@@ -105,6 +105,9 @@ func spawn_blood_burst(world_pos: Vector2, impact_dir: Vector2, count: int = 12)
 	var root: Node = get_tree().current_scene
 	if root == null:
 		return
+	var floor_limit: float = 319.0
+	if root.get("floor_y") != null:
+		floor_limit = float(root.get("floor_y")) - 1.0
 	var dir_norm: Vector2 = impact_dir.normalized() if impact_dir.length() > 0.1 else Vector2.RIGHT
 	for i in range(count):
 		var drop := ColorRect.new()
@@ -118,7 +121,7 @@ func spawn_blood_burst(world_pos: Vector2, impact_dir: Vector2, count: int = 12)
 		var spread_ang: float = dir_norm.angle() + randf_range(-0.65, 0.65)
 		var travel: Vector2 = Vector2(cos(spread_ang), sin(spread_ang)) * randf_range(16.0, 52.0)
 		var target_pos: Vector2 = drop.global_position + travel + Vector2(0, randf_range(6.0, 22.0))
-		target_pos.y = minf(target_pos.y, 319.0) # Bám lại trên mặt sàn đấu
+		target_pos.y = minf(target_pos.y, floor_limit)
 
 		var tween: Tween = drop.create_tween()
 		tween.tween_property(drop, "global_position", target_pos, randf_range(0.14, 0.28))\
@@ -131,6 +134,9 @@ func spawn_debris_burst(world_pos: Vector2, impact_dir: Vector2, color: Color, c
 	var root: Node = get_tree().current_scene
 	if root == null:
 		return
+	var floor_limit: float = 319.0
+	if root.get("floor_y") != null:
+		floor_limit = float(root.get("floor_y")) - 1.0
 	var dir_norm: Vector2 = impact_dir.normalized() if impact_dir.length() > 0.1 else Vector2.RIGHT
 	for i in range(count):
 		var shard := ColorRect.new()
@@ -143,7 +149,7 @@ func spawn_debris_burst(world_pos: Vector2, impact_dir: Vector2, color: Color, c
 		var spread_ang: float = dir_norm.angle() + randf_range(-0.8, 0.8)
 		var travel: Vector2 = Vector2(cos(spread_ang), sin(spread_ang)) * randf_range(18.0, 58.0)
 		var target_pos: Vector2 = shard.global_position + travel + Vector2(0, randf_range(10.0, 26.0))
-		target_pos.y = minf(target_pos.y, 319.0)
+		target_pos.y = minf(target_pos.y, floor_limit)
 
 		var tween: Tween = shard.create_tween()
 		tween.set_parallel(true)
