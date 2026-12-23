@@ -7,6 +7,9 @@ extends CharacterBody2D
 
 enum State { IDLE, CHASE, TELEGRAPH, DASH_SLASH, RECOVER, GUARD_BROKEN }
 
+const TEX_IDLE: Texture2D = preload("res://assets/sprites/player/player_idle.png")
+const TEX_RUN: Texture2D = preload("res://assets/sprites/player/player_run.png")
+const TEX_ATTACK: Texture2D = preload("res://assets/sprites/player/player_attack.png")
 const CORPSE_TEX: Texture2D = preload("res://assets/sprites/enemies/gangster_dead.png")
 
 @export var move_speed: float = 128.0
@@ -138,7 +141,8 @@ func force_kill(impact_dir: Vector2) -> void:
 
 func _process_idle(delta: float, player: Node2D) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 500.0 * delta)
-	_animate(delta, 0, 3, 6.0)
+	_set_sheet(TEX_IDLE, 8)
+	_animate(delta, 0, 7, 7.0)
 	if player != null and global_position.distance_to(player.global_position) <= detect_range and _has_line_of_sight(player):
 		_state = State.CHASE
 		alert_label.text = "DUEL!"
@@ -158,24 +162,28 @@ func _process_chase(delta: float, player: Node2D) -> void:
 		_state = State.TELEGRAPH
 		_state_timer = telegraph_time
 		velocity.x = 0.0
-		sprite.frame = 12
+		_set_sheet(TEX_ATTACK, 6)
+		sprite.frame = 2
 		return
 	if is_on_floor() and not floor_ray.is_colliding():
 		velocity.x = 0.0
-		_animate(delta, 0, 3, 6.0)
+		_set_sheet(TEX_IDLE, 8)
+		_animate(delta, 0, 7, 7.0)
 	else:
 		velocity.x = float(_facing) * move_speed
-		_animate(delta, 4, 11, 13.0)
+		_set_sheet(TEX_RUN, 8)
+		_animate(delta, 0, 7, 13.0)
 
 
 func _process_telegraph(delta: float) -> void:
 	velocity.x = 0.0
 	_state_timer -= delta
-	sprite.frame = 12
+	_set_sheet(TEX_ATTACK, 6)
+	sprite.frame = 3
 	var pulse: float = 0.5 + 0.5 * sin(_state_timer * 42.0)
 	sprite.modulate = Color(1.0 + 0.9 * pulse, 0.25 + 0.4 * pulse, 0.55, 1.0)
 	if _state_timer <= 0.0:
-		sprite.modulate = Color(1.0, 0.78, 0.88, 1.0)
+		sprite.modulate = Color(1.0, 0.52, 0.62, 1.0)
 		_state = State.DASH_SLASH
 		_state_timer = 0.22
 		velocity.x = float(_facing) * 290.0
@@ -198,7 +206,8 @@ func _process_dash_slash(delta: float) -> void:
 func _process_recover(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 620.0 * delta)
 	_state_timer -= delta
-	_animate(delta, 0, 3, 6.0)
+	_set_sheet(TEX_IDLE, 8)
+	_animate(delta, 0, 7, 7.0)
 	if _state_timer <= 0.0:
 		_state = State.CHASE
 
@@ -206,10 +215,11 @@ func _process_recover(delta: float) -> void:
 func _process_guard_broken(delta: float) -> void:
 	velocity.x = move_toward(velocity.x, 0.0, 480.0 * delta)
 	_state_timer -= delta
+	_set_sheet(TEX_IDLE, 8)
 	sprite.frame = 0
 	sprite.modulate = Color(1.0, 0.88, 0.38, 1.0)
 	if _state_timer <= 0.0:
-		sprite.modulate = Color(1.0, 0.78, 0.88, 1.0)
+		sprite.modulate = Color(1.0, 0.52, 0.62, 1.0)
 		alert_label.text = "OPEN!"
 		_state = State.CHASE
 
@@ -238,6 +248,13 @@ func _has_line_of_sight(player: Node2D) -> bool:
 func _set_facing(dir: int) -> void:
 	_facing = 1 if dir >= 0 else -1
 	flip_root.scale.x = float(_facing)
+
+
+func _set_sheet(tex: Texture2D, h: int) -> void:
+	if sprite.texture != tex:
+		sprite.texture = tex
+		sprite.hframes = h
+		sprite.frame = 0
 
 
 func _animate(delta: float, s: int, e: int, fps: float) -> void:

@@ -1,7 +1,7 @@
 [gd_scene load_steps=9 format=3]
 
 [ext_resource type="Script" path="res://scenes/characters/enemy_elite.gd" id="1_ee"]
-[ext_resource type="Texture2D" path="res://assets/sprites/enemies/gangster_sheet.png" id="2_tex"]
+[ext_resource type="Texture2D" path="res://assets/sprites/player/player_idle.png" id="2_tex"]
 [ext_resource type="Shader" path="res://assets/shaders/hit_flash.gdshader" id="3_hf"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hf"]
@@ -38,10 +38,10 @@ tracks/1/path = NodePath("FlipRoot/Sprite2D:frame")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.05, 0.11, 0.16),
+"times": PackedFloat32Array(0, 0.03, 0.06, 0.14),
 "transitions": PackedFloat32Array(1, 1, 1, 1),
 "update": 1,
-"values": [12, 13, 14, 15]
+"values": [2, 3, 4, 5]
 }
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_ee"]
@@ -58,12 +58,12 @@ script = ExtResource("1_ee")
 [node name="FlipRoot" type="Node2D" parent="."]
 
 [node name="Sprite2D" type="Sprite2D" parent="FlipRoot"]
-modulate = Color(1, 0.78, 0.88, 1)
+modulate = Color(1, 0.52, 0.62, 1)
 material = SubResource("ShaderMaterial_hf")
 position = Vector2(0, -34)
-scale = Vector2(1.12, 1.12)
+scale = Vector2(1.08, 1.08)
 texture = ExtResource("2_tex")
-hframes = 16
+hframes = 8
 
 [node name="FloorRay" type="RayCast2D" parent="FlipRoot"]
 position = Vector2(14, -2)
