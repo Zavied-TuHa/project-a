@@ -3,9 +3,12 @@ extends Node
 ## Autoload Game Feel chuẩn Katana ZERO:
 ## Hitstop cộng dồn, Flash trắng (shader), Screen Shake định hướng, Raycast Decals (cap 120), Xác địch & Vỏ đạn.
 
-const HIT_SPARK_TEX: Texture2D = preload("res://assets/sprites/vfx/hit_spark.png")
-const SLASH_VFX_TEX: Texture2D = preload("res://assets/sprites/vfx/slash_vfx.png")
-const DEFLECT_BURST_TEX: Texture2D = preload("res://assets/sprites/vfx/deflect_burst.png")
+const HIT_SPARK_TEX: Texture2D = preload("res://assets/sprites/vfx/pvfx_hit_spark.png")
+const SLASH_VFX_TEX: Texture2D = preload("res://assets/sprites/vfx/pvfx_slash.png")
+const DEFLECT_BURST_TEX: Texture2D = preload("res://assets/sprites/vfx/pvfx_parry.png")
+const EXPLOSION_TEX: Texture2D = preload("res://assets/sprites/vfx/pvfx_explosion.png")
+const BLOOD_VFX_TEX: Texture2D = preload("res://assets/sprites/vfx/pvfx_blood.png")
+const DUST_VFX_TEX: Texture2D = preload("res://assets/sprites/vfx/pvfx_dust.png")
 const CORPSE_SCENE: PackedScene = preload("res://scenes/vfx/enemy_corpse.tscn")
 const CASING_SCENE: PackedScene = preload("res://scenes/vfx/shell_casing.tscn")
 const MAX_DECALS: int = 120
@@ -87,15 +90,16 @@ func spawn_hit_spark(world_pos: Vector2, tint: Color = Color.WHITE) -> void:
 		return
 	var spr := Sprite2D.new()
 	spr.texture = HIT_SPARK_TEX
-	spr.hframes = 3
+	spr.hframes = 8
 	spr.frame = 0
 	spr.modulate = tint
 	spr.global_position = world_pos
+	spr.rotation = randf_range(-0.6, 0.6)
 	spr.z_index = 45
 	root.add_child(spr)
 
 	var tween: Tween = spr.create_tween()
-	tween.tween_property(spr, "frame", 2, 0.12)
+	tween.tween_property(spr, "frame", 7, 0.16)
 	tween.tween_callback(spr.queue_free)
 
 
@@ -105,17 +109,17 @@ func spawn_arc_slash(world_pos: Vector2, aim_dir: Vector2, flip_v: bool = false)
 		return
 	var spr := Sprite2D.new()
 	spr.texture = SLASH_VFX_TEX
-	spr.hframes = 3
+	spr.hframes = 8
 	spr.frame = 0
 	spr.global_position = world_pos
 	spr.rotation = aim_dir.angle()
-	spr.scale = Vector2(1.25, -1.25 if flip_v else 1.25)
-	spr.modulate = Color(1.15, 1.35, 1.45, 1.0)
+	spr.scale = Vector2(1.22, -1.22 if flip_v else 1.22)
+	spr.modulate = Color(1.25, 1.45, 1.6, 1.0)
 	spr.z_index = 42
 	root.add_child(spr)
 
 	var tween: Tween = spr.create_tween()
-	tween.tween_property(spr, "frame", 2, 0.13)
+	tween.tween_property(spr, "frame", 7, 0.17)
 	tween.tween_callback(spr.queue_free)
 
 
@@ -123,18 +127,18 @@ func spawn_deflect_shockwave(world_pos: Vector2) -> void:
 	var root: Node = get_tree().current_scene
 	if root == null:
 		return
-	# 1. Hand-drawn 6-frame impact burst (Warped City CC0)
+	# 1. PVFX Foundry 8-frame perfect parry starburst
 	var burst := Sprite2D.new()
 	burst.texture = DEFLECT_BURST_TEX
-	burst.hframes = 6
+	burst.hframes = 8
 	burst.frame = 0
 	burst.global_position = world_pos
-	burst.scale = Vector2(0.75, 0.75)
-	burst.modulate = Color(1.4, 1.2, 0.4, 0.95)
+	burst.scale = Vector2(1.15, 1.15)
+	burst.modulate = Color(1.3, 1.25, 0.85, 1.0)
 	burst.z_index = 48
 	root.add_child(burst)
 	var bt: Tween = burst.create_tween()
-	bt.tween_property(burst, "frame", 5, 0.22)
+	bt.tween_property(burst, "frame", 7, 0.22)
 	bt.tween_callback(burst.queue_free)
 
 	# 2. Expanding crisp golden-white shockwave ring
@@ -156,6 +160,50 @@ func spawn_deflect_shockwave(world_pos: Vector2) -> void:
 	rt.tween_property(ring, "scale", Vector2(5.5, 5.5), 0.16).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	rt.tween_property(ring, "modulate:a", 0.0, 0.16)
 	rt.chain().tween_callback(ring.queue_free)
+
+
+func spawn_explosion(world_pos: Vector2) -> void:
+	var root: Node = get_tree().current_scene
+	if root == null:
+		return
+	var exp_spr := Sprite2D.new()
+	exp_spr.texture = EXPLOSION_TEX
+	exp_spr.hframes = 10
+	exp_spr.frame = 0
+	exp_spr.global_position = world_pos + Vector2(0, -14)
+	exp_spr.scale = Vector2(1.35, 1.35)
+	exp_spr.z_index = 47
+	root.add_child(exp_spr)
+	var tw: Tween = exp_spr.create_tween()
+	tw.tween_property(exp_spr, "frame", 9, 0.42)
+	tw.tween_callback(exp_spr.queue_free)
+
+	# Vết cháy đen bám lại trên sàn
+	var scorch := ColorRect.new()
+	scorch.size = Vector2(44, 5)
+	scorch.color = Color(0.04, 0.03, 0.05, 0.85)
+	scorch.global_position = world_pos + Vector2(-22, 10)
+	scorch.z_index = 2
+	root.add_child(scorch)
+	_register_decal(scorch)
+
+
+func spawn_dust_puff(world_pos: Vector2, facing: int = 1) -> void:
+	var root: Node = get_tree().current_scene
+	if root == null:
+		return
+	var puff := Sprite2D.new()
+	puff.texture = DUST_VFX_TEX
+	puff.hframes = 8
+	puff.frame = 0
+	puff.global_position = world_pos + Vector2(0, -6)
+	puff.scale = Vector2(float(facing), 1.0)
+	puff.modulate = Color(0.82, 0.92, 1.0, 0.72)
+	puff.z_index = 13
+	root.add_child(puff)
+	var tw: Tween = puff.create_tween()
+	tw.tween_property(puff, "frame", 7, 0.22)
+	tw.tween_callback(puff.queue_free)
 
 
 func spawn_corpse(world_pos: Vector2, tex: Texture2D, facing: int, impulse: Vector2) -> void:
@@ -186,6 +234,19 @@ func spawn_blood_burst(world_pos: Vector2, impact_dir: Vector2, count: int = 12)
 		return
 	var space: PhysicsDirectSpaceState2D = root.get_world_2d().direct_space_state
 	var dir_norm: Vector2 = impact_dir.normalized() if impact_dir.length() > 0.1 else Vector2.RIGHT
+
+	# PVFX Foundry animated blood splat burst
+	var splat := Sprite2D.new()
+	splat.texture = BLOOD_VFX_TEX
+	splat.hframes = 8
+	splat.frame = 0
+	splat.global_position = world_pos
+	splat.rotation = dir_norm.angle()
+	splat.z_index = 41
+	root.add_child(splat)
+	var stw: Tween = splat.create_tween()
+	stw.tween_property(splat, "frame", 7, 0.24)
+	stw.tween_callback(splat.queue_free)
 
 	for i in range(count):
 		var drop := ColorRect.new()

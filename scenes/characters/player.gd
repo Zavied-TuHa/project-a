@@ -451,21 +451,7 @@ func _spawn_afterimage(tint: Color) -> void:
 
 
 func _spawn_dust(world_pos: Vector2) -> void:
-	var stage: Node = get_parent()
-	if stage == null:
-		return
-	for i in range(3):
-		var d := ColorRect.new()
-		d.size = Vector2(2, 2)
-		d.color = Color(0.82, 0.90, 1.0, 0.65)
-		d.global_position = world_pos + Vector2(randf_range(-5.0, 5.0), randf_range(-3.0, 0.0))
-		d.z_index = z_index - 1
-		stage.add_child(d)
-		var tw: Tween = d.create_tween()
-		tw.set_parallel(true)
-		tw.tween_property(d, "global_position", d.global_position + Vector2(randf_range(-10.0, 10.0), randf_range(-8.0, -2.0)), 0.18)
-		tw.tween_property(d, "modulate:a", 0.0, 0.18)
-		tw.chain().tween_callback(d.queue_free)
+	Juice.spawn_dust_puff(world_pos, facing_dir)
 
 
 func _init_scarf() -> void:

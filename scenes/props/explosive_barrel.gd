@@ -42,9 +42,9 @@ func _explode() -> void:
 	Juice.hitstop(0.065)
 	Juice.screen_shake(8.5, 0.24, Vector2(0, -1))
 	Juice.pulse_aberration(0.018, 0.24)
+	Juice.spawn_explosion(center)
 	Juice.spawn_deflect_shockwave(center)
-	Juice.spawn_debris_burst(center, Vector2(0, -1), Color("#ff5a1f"), 18)
-	Juice.spawn_hit_spark(center, Color("#ffbe0b"))
+	Juice.spawn_debris_burst(center, Vector2(0, -1), Color("#ff5a1f"), 14)
 
 	# Tiêu diệt mọi kẻ địch trong bán kính nổ
 	for enemy in get_tree().get_nodes_in_group(&"enemies"):

@@ -16,12 +16,22 @@ var _is_thrown: bool = false
 var _velocity: Vector2 = Vector2.ZERO
 var _bob_time: float = 0.0
 var _trail: Line2D = null
+var _prompt_label: Label = null
 
 
 func _ready() -> void:
 	add_to_group(&"throwables")
 	body_entered.connect(_on_body_entered)
 	_apply_visual()
+	_prompt_label = Label.new()
+	_prompt_label.text = "[E]"
+	_prompt_label.position = Vector2(-10, -24)
+	_prompt_label.add_theme_font_size_override("font_size", 7)
+	_prompt_label.add_theme_color_override("font_color", Color("#00f0ff"))
+	_prompt_label.add_theme_color_override("font_outline_color", Color(0.04, 0.03, 0.09, 1.0))
+	_prompt_label.add_theme_constant_override("outline_size", 2)
+	_prompt_label.visible = false
+	add_child(_prompt_label)
 
 
 func _physics_process(delta: float) -> void:
@@ -35,6 +45,11 @@ func _physics_process(delta: float) -> void:
 	else:
 		_bob_time += delta
 		sprite.position.y = sin(_bob_time * 4.5) * 1.8
+		var player: Node2D = get_tree().get_first_node_in_group(&"player") as Node2D
+		var near: bool = player != null and global_position.distance_to(player.global_position) <= 44.0
+		if _prompt_label != null:
+			_prompt_label.visible = near
+		sprite.modulate = Color(1.35, 1.45, 1.55, 1.0) if near else Color.WHITE
 
 
 func can_be_picked_up() -> bool:
